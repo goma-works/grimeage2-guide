@@ -1,6 +1,8 @@
 {
- "id": "20261129-025119-state",
- "action": "state",
- "args": {},
+ "id": "20261129-025148-click",
+ "action": "click",
+ "args": {
+  "text": "euterpe"
+ },
  "target": "muse"
 }
