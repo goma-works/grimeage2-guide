@@ -1,6 +1,6 @@
 {
- "id": "20261129-032030-probe",
- "action": "probe",
+ "id": "20261129-032135-assistOn",
+ "action": "assistOn",
  "args": {},
- "target": "muse"
+ "target": "euterpe"
 }
