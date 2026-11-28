@@ -1,6 +1,10 @@
 {
- "id": "20261129-025846-assistState",
- "action": "assistState",
- "args": {},
+ "id": "20261129-030014-armAccept",
+ "action": "armAccept",
+ "args": {
+  "party": 1,
+  "from": "muse",
+  "seconds": 600
+ },
  "target": "euterpe"
 }
