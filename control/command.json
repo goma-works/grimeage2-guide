@@ -1,6 +1,8 @@
 {
- "id": "20261129-034815-leaveParty",
- "action": "leaveParty",
- "args": {},
- "target": "muse"
+ "id": "20261129-034918-inviteParty",
+ "action": "inviteParty",
+ "args": {
+  "name": "muse"
+ },
+ "target": "euterpe"
 }
