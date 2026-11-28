@@ -1,6 +1,8 @@
 {
- "id": "20261129-033329-probe",
- "action": "probe",
- "args": {},
+ "id": "20261129-033432-inviteTrade",
+ "action": "inviteTrade",
+ "args": {
+  "name": "muse"
+ },
  "target": "euterpe"
 }
