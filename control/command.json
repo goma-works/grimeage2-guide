@@ -1,6 +1,10 @@
 {
- "id": "20261129-023544-assistOff",
- "action": "assistOff",
- "args": {},
+ "id": "20261129-023855-setConfig",
+ "action": "setConfig",
+ "args": {
+  "supEnabled": 1,
+  "supHealBelowPct": 75,
+  "supRechargeBelowPct": 40
+ },
  "target": "euterpe"
 }
