@@ -1,5 +1,7 @@
 {
- "id": "20261129-021009-assistState",
- "action": "assistState",
- "args": {}
+ "id": "20261129-021128-setConfig",
+ "action": "setConfig",
+ "args": {
+  "petMode": 0
+ }
 }
