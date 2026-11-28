@@ -1,6 +1,6 @@
 {
- "id": "20261129-022704-state",
- "action": "state",
+ "id": "20261129-023207-probeState",
+ "action": "probeState",
  "args": {},
  "target": "muse"
 }
