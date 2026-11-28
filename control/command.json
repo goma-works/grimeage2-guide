@@ -1,7 +1,9 @@
 {
- "id": "20261129-021128-setConfig",
- "action": "setConfig",
+ "id": "20261129-021938-click",
+ "action": "click",
  "args": {
-  "petMode": 0
- }
+  "text": "Enter",
+  "partial": true
+ },
+ "target": "muse"
 }
