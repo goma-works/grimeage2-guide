@@ -1,6 +1,6 @@
 {
- "id": "20261129-024824-assistOn",
- "action": "assistOn",
+ "id": "20261129-024941-assistState",
+ "action": "assistState",
  "args": {},
  "target": "euterpe"
 }
