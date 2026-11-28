@@ -1,10 +1,9 @@
 {
- "id": "20261129-023855-setConfig",
- "action": "setConfig",
+ "id": "20261129-024633-click",
+ "action": "click",
  "args": {
-  "supEnabled": 1,
-  "supHealBelowPct": 75,
-  "supRechargeBelowPct": 40
+  "text": "Respawn",
+  "partial": true
  },
- "target": "euterpe"
+ "target": "muse"
 }
