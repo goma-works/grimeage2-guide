@@ -1,6 +1,6 @@
 {
- "id": "20261129-034420-assistOn",
- "action": "assistOn",
+ "id": "20261129-034509-leaveParty",
+ "action": "leaveParty",
  "args": {},
- "target": "euterpe"
+ "target": "muse"
 }
