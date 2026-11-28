@@ -1,9 +1,6 @@
 {
- "id": "20261129-024633-click",
- "action": "click",
- "args": {
-  "text": "Respawn",
-  "partial": true
- },
- "target": "muse"
+ "id": "20261129-024651-assistOn",
+ "action": "assistOn",
+ "args": {},
+ "target": "euterpe"
 }
