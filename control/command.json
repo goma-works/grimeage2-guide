@@ -1,6 +1,6 @@
 {
- "id": "20261129-024751-assistOff",
- "action": "assistOff",
+ "id": "20261129-024824-assistOn",
+ "action": "assistOn",
  "args": {},
- "target": "muse"
+ "target": "euterpe"
 }
