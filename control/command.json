@@ -1,6 +1,6 @@
 {
- "id": "20261129-030101-assistState",
- "action": "assistState",
+ "id": "20261129-030202-deepProbe",
+ "action": "deepProbe",
  "args": {},
- "target": "euterpe"
+ "target": "muse"
 }
