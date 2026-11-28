@@ -1,10 +1,10 @@
 {
- "id": "20261129-031034-armAccept",
+ "id": "20261129-031128-armAccept",
  "action": "armAccept",
  "args": {
   "trade": 1,
-  "from": "euterpe",
+  "from": "muse",
   "seconds": 600
  },
- "target": "muse"
+ "target": "euterpe"
 }
