@@ -1,6 +1,10 @@
 {
- "id": "20261129-030202-deepProbe",
- "action": "deepProbe",
- "args": {},
- "target": "muse"
+ "id": "20261129-030423-armAccept",
+ "action": "armAccept",
+ "args": {
+  "party": 1,
+  "from": "muse",
+  "seconds": 600
+ },
+ "target": "euterpe"
 }
