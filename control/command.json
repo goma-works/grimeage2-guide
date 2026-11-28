@@ -1,8 +1,9 @@
 {
- "id": "20261129-033120-inviteTrade",
- "action": "inviteTrade",
+ "id": "20261129-033225-click",
+ "action": "click",
  "args": {
-  "name": "muse"
+  "text": "Cancel",
+  "partial": true
  },
  "target": "euterpe"
 }
