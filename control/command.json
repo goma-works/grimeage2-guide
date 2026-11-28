@@ -1,6 +1,6 @@
 {
- "id": "20261129-034509-leaveParty",
- "action": "leaveParty",
+ "id": "20261129-034613-probe",
+ "action": "probe",
  "args": {},
  "target": "muse"
 }
