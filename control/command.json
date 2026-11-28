@@ -1,6 +1,6 @@
 {
- "id": "20261129-024941-assistState",
- "action": "assistState",
+ "id": "20261129-025119-state",
+ "action": "state",
  "args": {},
- "target": "euterpe"
+ "target": "muse"
 }
