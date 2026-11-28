@@ -1,6 +1,8 @@
 {
- "id": "20261129-032443-assistOn",
- "action": "assistOn",
- "args": {},
- "target": "euterpe"
+ "id": "20261129-032547-inviteTrade",
+ "action": "inviteTrade",
+ "args": {
+  "name": "euterpe"
+ },
+ "target": "muse"
 }
