@@ -1,0 +1,32 @@
+{
+ "at": "2026-11-29 02:00:32 JST",
+ "url": "https://grimeage2.com/characters",
+ "polling": true,
+ "lastCommand": null,
+ "game": {
+  "muse": {
+   "hp": null,
+   "maxHp": null,
+   "hpPct": null,
+   "mp": null,
+   "maxMp": null,
+   "mpPct": null
+  },
+  "pet": null,
+  "monsters": 0,
+  "target": null,
+  "targetSignal": "none"
+ },
+ "assist": {
+  "on": false,
+  "mode": "macro",
+  "log": []
+ },
+ "logTail": [],
+ "bootId": "bmx0nk794few6",
+ "logSeq": 0,
+ "castTimes": {},
+ "extra": {
+  "heartbeat": true
+ }
+}
