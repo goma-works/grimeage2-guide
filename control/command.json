@@ -1,8 +1,9 @@
 {
- "id": "20261129-025148-click",
+ "id": "20261129-025724-click",
  "action": "click",
  "args": {
-  "text": "euterpe"
+  "text": "Enter",
+  "partial": true
  },
- "target": "muse"
+ "target": "euterpe"
 }
