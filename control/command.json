@@ -1,8 +1,6 @@
 {
- "id": "20261129-023436-click",
- "action": "click",
- "args": {
-  "text": "BACK TO CHARACTER SELECT"
- },
+ "id": "20261129-023544-assistOff",
+ "action": "assistOff",
+ "args": {},
  "target": "euterpe"
 }
