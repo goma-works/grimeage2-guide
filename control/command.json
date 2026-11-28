@@ -1,10 +1,6 @@
 {
- "id": "20261129-024708-armAccept",
- "action": "armAccept",
- "args": {
-  "party": 1,
-  "from": "muse",
-  "seconds": 600
- },
- "target": "euterpe"
+ "id": "20261129-024751-assistOff",
+ "action": "assistOff",
+ "args": {},
+ "target": "muse"
 }
