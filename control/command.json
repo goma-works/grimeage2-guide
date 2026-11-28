@@ -1,11 +1,8 @@
 {
- "id": "20261129-033030-armAccept",
- "action": "armAccept",
+ "id": "20261129-033120-inviteTrade",
+ "action": "inviteTrade",
  "args": {
-  "party": 1,
-  "trade": 1,
-  "from": "euterpe",
-  "seconds": 600
+  "name": "muse"
  },
- "target": "muse"
+ "target": "euterpe"
 }
