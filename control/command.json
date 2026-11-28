@@ -1,9 +1,6 @@
 {
- "id": "20261129-033225-click",
- "action": "click",
- "args": {
-  "text": "Cancel",
-  "partial": true
- },
+ "id": "20261129-033329-probe",
+ "action": "probe",
+ "args": {},
  "target": "euterpe"
 }
