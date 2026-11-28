@@ -1,9 +1,6 @@
 {
- "id": "20261129-025724-click",
- "action": "click",
- "args": {
-  "text": "Enter",
-  "partial": true
- },
+ "id": "20261129-025756-assistOn",
+ "action": "assistOn",
+ "args": {},
  "target": "euterpe"
 }
