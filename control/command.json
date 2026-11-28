@@ -1,9 +1,6 @@
 {
- "id": "20261129-022218-setConfig",
- "action": "setConfig",
- "args": {
-  "petMode": 1,
-  "restEnabled": 1
- },
+ "id": "20261129-022250-assistOn",
+ "action": "assistOn",
+ "args": {},
  "target": "muse"
 }
