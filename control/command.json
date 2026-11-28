@@ -1,8 +1,6 @@
 {
- "id": "20261129-022329-click",
- "action": "click",
- "args": {
-  "text": "Got it"
- },
+ "id": "20261129-022409-assistOn",
+ "action": "assistOn",
+ "args": {},
  "target": "muse"
 }
