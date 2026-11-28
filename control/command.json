@@ -1,5 +1,7 @@
 {
- "id": "20261128-204328",
- "action": "ping",
- "args": {}
+ "id": "20261129-021004-setConfig",
+ "action": "setConfig",
+ "args": {
+  "petMode": 0
+ }
 }
