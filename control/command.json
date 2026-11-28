@@ -1,8 +1,6 @@
 {
- "id": "20261129-030822-inviteParty",
- "action": "inviteParty",
- "args": {
-  "name": "euterpe"
- },
+ "id": "20261129-031002-assistOn",
+ "action": "assistOn",
+ "args": {},
  "target": "muse"
 }
