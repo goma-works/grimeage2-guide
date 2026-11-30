@@ -1,23 +1,28 @@
 {
- "at": "2026-11-30 12:04:16 JST",
+ "at": "2026-11-30 19:24:09 JST",
  "url": "https://grimeage2.com/game",
  "polling": true,
- "player": "euterpe",
+ "player": "sibylla",
  "tradeOpen": false,
  "lastCommand": null,
  "game": {
   "muse": {
-   "hp": 1770,
-   "maxHp": 1770,
-   "hpPct": 100,
-   "mp": 2597,
-   "maxMp": 2597,
-   "mpPct": 100
+   "hp": 1754,
+   "maxHp": 1982,
+   "hpPct": 88.5,
+   "mp": 1515,
+   "maxMp": 2599,
+   "mpPct": 58.3
   },
   "pet": null,
-  "monsters": 11,
-  "target": null,
-  "targetSignal": "none"
+  "monsters": 13,
+  "target": {
+   "name": "sibylla",
+   "hpPct": 88,
+   "dist": null,
+   "targeting": null
+  },
+  "targetSignal": "target-panel"
  },
  "assist": {
   "on": false,
@@ -25,7 +30,7 @@
   "log": []
  },
  "logTail": [],
- "bootId": "bmx2ohjp6dikr",
+ "bootId": "bmx2pfhppebo3",
  "logSeq": 0,
  "castTimes": {},
  "extra": {
