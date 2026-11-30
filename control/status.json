@@ -1,5 +1,5 @@
 {
- "at": "2026-11-30 23:47:09 JST",
+ "at": "2026-11-30 23:58:09 JST",
  "url": "https://grimeage2.com/game",
  "polling": true,
  "player": "sibylla",
@@ -7,18 +7,18 @@
  "lastCommand": null,
  "game": {
   "muse": {
-   "hp": 1776,
+   "hp": 1538,
    "maxHp": 1982,
-   "hpPct": 89.6,
-   "mp": 2309,
+   "hpPct": 77.6,
+   "mp": 1868,
    "maxMp": 2599,
-   "mpPct": 88.8
+   "mpPct": 71.9
   },
   "pet": null,
-  "monsters": 10,
+  "monsters": 18,
   "target": {
    "name": "sibylla",
-   "hpPct": 90,
+   "hpPct": 78,
    "dist": null,
    "targeting": null
   },
