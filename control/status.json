@@ -1,41 +1,36 @@
 {
- "at": "2026-11-30 19:28:12 JST",
+ "at": "2026-11-30 20:11:09 JST",
  "url": "https://grimeage2.com/game",
  "polling": true,
- "player": "muse",
+ "player": "sibylla",
  "tradeOpen": false,
  "lastCommand": null,
  "game": {
   "muse": {
-   "hp": 2929,
-   "maxHp": 3164,
-   "hpPct": 92.6,
-   "mp": 3304,
-   "maxMp": 3796,
-   "mpPct": 87
+   "hp": 1646,
+   "maxHp": 1982,
+   "hpPct": 83,
+   "mp": 2188,
+   "maxMp": 2599,
+   "mpPct": 84.2
   },
-  "pet": {
-   "name": "Corrupted Man",
-   "hp": 7880,
-   "maxHp": 8057,
-   "hpPct": 97.8
-  },
+  "pet": null,
   "monsters": 15,
   "target": {
-   "name": "Ant Scout",
-   "hpPct": 16,
-   "dist": 11,
-   "targeting": "You"
+   "name": "sibylla",
+   "hpPct": 83,
+   "dist": null,
+   "targeting": null
   },
   "targetSignal": "target-panel"
  },
  "assist": {
   "on": false,
-  "mode": "direct",
+  "mode": "macro",
   "log": []
  },
  "logTail": [],
- "bootId": "bmx34hp9v6ifs",
+ "bootId": "bmx2pfhppebo3",
  "logSeq": 0,
  "castTimes": {},
  "extra": {
