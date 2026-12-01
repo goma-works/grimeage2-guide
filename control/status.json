@@ -1,5 +1,5 @@
 {
- "at": "2026-12-01 19:32:39 JST",
+ "at": "2026-12-01 19:33:35 JST",
  "url": "https://grimeage2.com/characters",
  "polling": true,
  "player": "",
@@ -25,10 +25,10 @@
   "log": []
  },
  "logTail": [],
- "bootId": "bmx4fu4hce8s0",
+ "bootId": "bmx4k73mzfgr2",
  "logSeq": 0,
  "castTimes": {},
  "extra": {
-  "heartbeat": true
+  "booted": true
  }
 }
