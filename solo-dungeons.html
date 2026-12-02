@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ソロダンジョン | Grimeage II 攻略ノート</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#241a2e;--panel:#3d3242;--panel2:#352b3d;--line:#5a4a6b;--gold:#d8b25c;--text:#ece5f0;--muted:#b8a9c4;--red:#e06c5c;--blue:#6ca8e0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Kaku Gothic ProN","Yu Gothic UI","Noto Sans JP",sans-serif;line-height:1.7}
+a{color:var(--gold)}
+header.top{max-width:1100px;margin:0 auto;padding:26px 20px 4px}
+.logo{font-family:Cinzel,serif;font-size:22px;color:var(--gold);letter-spacing:.08em}
+.top nav{margin-top:8px;font-size:14px}
+.top nav a{margin-right:16px;text-decoration:none}
+.top nav a:hover{text-decoration:underline}
+main{max-width:1100px;margin:0 auto;padding:10px 20px 48px}
+h1{font-family:Cinzel,serif;color:var(--gold);letter-spacing:.06em;font-size:30px;text-align:center;margin:18px 0 2px}
+.sub{text-align:center;color:var(--muted);margin:0 0 22px}
+h2{font-family:Cinzel,serif;color:var(--gold);letter-spacing:.06em;font-size:21px;margin:30px 0 12px;border-bottom:1px solid var(--line);padding-bottom:6px}
+h3{color:var(--gold);font-size:16px;margin:22px 0 8px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+th{background:var(--panel);color:var(--gold)}
+tr:nth-child(even) td{background:var(--panel2)}
+.note{color:var(--muted);font-size:.92rem}
+figure.shot{margin:14px 0}
+figure.shot img{width:100%;display:block;border:1px solid var(--line);border-radius:6px}
+figure.shot figcaption{font-size:12.5px;color:var(--muted);text-align:center;margin-top:5px}
+.badge{display:inline-block;border-radius:20px;padding:0 10px;font-size:.78rem;margin-left:8px;background:#1d3a34;color:#7fe0b2}
+.badge.no{background:#3a2b1d;color:var(--gold)}
+.warn{border:1px solid var(--red);border-radius:8px;padding:10px 14px;margin:12px 0}
+</style>
+</head>
+<body>
+<header class="top">
+<div class="logo">GRIMEAGE II 攻略ノート</div>
+<nav><a href="index.html">トップ</a><a href="codex.html">コーデックス日本語訳</a><a href="crafting.html">制作</a><a href="blog.html">ごまの冒険日誌</a></nav>
+</header>
+<main>
+<h1>ソロダンジョン</h1>
+<p class="sub">ワールドに湧く期間限定のソロ用インスタンス。実地調査で順次更新中（最終更新：2026-12-02、[46] は未クリア・調査途中）</p>
+
+<h2>仕組み</h2>
+<table>
+<tr><th>項目</th><th>内容</th></tr>
+<tr><td>湧き場所の確認</td><td>ワールドマップの「Show dungeon portals」→「World」タブの一覧。レベル＋レアリティ＋固有名で表示される（例：[51] Uncommon · The Twisted Elder、[46] Common · Ruins of Despair Buried Houses）。Solo のほか Duo・Group のものも混ざる</td></tr>
+<tr><td>行き方</td><td>一覧で選ぶとその屋外ゾーンへ Travel できる。現地マップの「Solo Dungeon Lv ○○」マーカーをクリックして入場</td></tr>
+<tr><td>入場</td><td>費用・確認ダイアログなし。入場カウント（0/1）を消費する。マーカーには「REFRESHES IN 30M IF UNUSED」（未使用なら30分でリフレッシュ）と出る</td></tr>
+<tr><td>制限時間</td><td>Delver's Resolve（約60分）。内部のバフ表示で残り時間が分かる</td></tr>
+<tr><td>進行表示</td><td>画面右上に「N REMAINING」（残り敵数）と内部名（例：Common Skeleton Crypt）が表示される</td></tr>
+<tr><td>戦闘</td><td>オートファームは効かない。手動戦闘（クロマ・タワーと同じ戦い方）</td></tr>
+</table>
+
+<h2>[46] Common · Ruins of Despair Buried Houses<span class="badge no">未クリア</span></h2>
+<p>屋外ゾーンのモブは Despair Skeleton Archer（Lv.40）、Despair Skeleton Soldier（Lv.43）、Bone Hunter（Lv.45）。内部名は「Common Skeleton Crypt」で、全12体を倒す構成。</p>
+
+<h3>前室</h3>
+<figure class="shot"><img src="assets/solo46-antechamber.png" alt="ソロダンジョン前室"><figcaption>前室（円形の石室）。中央に Bind seal 1／Way out／Delver's Crystal／The sealed threshold が並ぶ</figcaption></figure>
+<p>入場直後の前室にはモンスターがいない。オブジェクトは4つ：</p>
+<table>
+<tr><th>オブジェクト</th><th>役割</th></tr>
+<tr><td>Bind seal 1</td><td>封印のバインド。これを済ませないと扉が開かない</td></tr>
+<tr><td>The sealed threshold</td><td>先へ進む扉。最初は「EACH PLAYER MUST BIND A DIFFERENT SEAL FIRST」と出て開かず、封印をバインドすると「Enter the dungeon」に変わる</td></tr>
+<tr><td>Way out</td><td>退出用。各部屋にもポータル（ピンクの渦）がある</td></tr>
+<tr><td>Delver's Crystal</td><td>紫のクリスタル。用途は未確認</td></tr>
+</table>
+
+<h3>戦闘部屋</h3>
+<figure class="shot"><img src="assets/solo46-room1.png" alt="戦闘部屋1・討伐直後"><figcaption>最初の戦闘部屋。Crypt Footsoldier 討伐直後（11 REMAINING）。左に Way out のポータル、中央に Storm Lexicon のラベルが見える</figcaption></figure>
+<p>最初の敵は Crypt Footsoldier（Lv.46、HP 3367）が1体。討伐で +11,196 XP、+19,846 Gold、Map Shard ×1。部屋には「Storm Lexicon」というオブジェクトもあった（用途未確認）。ミニマップは踏破した範囲だけが表示される。</p>
+
+<div class="warn">
+<strong>切断時の注意（実測）</strong>：内部で接続が切れてもインスタンスと進行（残り敵数・封印の状態）は保持され、再入場で続きから再開できる。ただし再入場が遅れると「This dungeon has closed」と表示されて閉鎖し、掃討は再開できなくなる。今回の調査では切断から約10分後の再入場で閉鎖済みだった。トラブル時はまず再入場を急ぐこと。
+</div>
+
+<h2>未確認事項</h2>
+<p class="note">ボスの名前・レベル、クリア報酬、全12体の内訳、Delver's Crystal と Storm Lexicon の用途、入場カウントの回復条件は未確認。次回調査で埋める。</p>
+
+</main>
+</body>
+</html>
