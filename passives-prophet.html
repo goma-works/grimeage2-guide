@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prophetのパッシブツリー | Grimeage II 攻略ノート</title>
+<style>
+  :root{
+    --bg:#0b0f14; --panel:#131a22; --panel2:#0f2733; --line:#22303d;
+    --text:#dbe7ee; --muted:#8fa6b3; --accent:#39d0c4; --accent2:#a678f0;
+    --gold:#e8c268; --red:#e06c6c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;line-height:1.75}
+  a{color:var(--accent)}
+  nav{position:sticky;top:0;background:rgba(11,15,20,.94);border-bottom:1px solid var(--line);padding:10px 16px;z-index:10;backdrop-filter:blur(4px)}
+  nav a{margin-right:16px;text-decoration:none;font-size:.92rem;white-space:nowrap}
+  main{max-width:960px;margin:0 auto;padding:8px 16px 64px}
+  section{margin-top:40px}
+  h2{border-left:4px solid var(--accent);padding-left:10px;font-size:1.3rem;margin-bottom:14px}
+  h3{color:var(--accent2);margin:20px 0 8px;font-size:1.05rem}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  table{width:100%;border-collapse:collapse;font-size:.94rem}
+  th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600;white-space:nowrap}
+  .note{color:var(--muted);font-size:.9rem}
+  footer{color:var(--muted);text-align:center;padding:24px;font-size:.85rem;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html">&larr; 攻略ノート トップ</a><a href="#structure">ツリーの構造</a><a href="#buff">Buff Bearer</a><a href="#aegis">Aegis Caller</a><a href="#void">Void Speaker</a><a href="#rune">Rune Caller</a><a href="#mastery">マスタリー</a><a href="#build">ソロ向け配分案</a><a href="crafting.html">制作</a><a href="blog.html">日誌</a><a href="codex.html">コーデックス日本語訳</a>
+</nav>
+<main>
+<h1>Prophetのパッシブツリー</h1>
+<p>Prophet のパッシブツリー全4ルートとマスタリーの実地読み取り記録（2026-12-08、sibylla・Lv.45 で確認）。主要ノード（MAJOR／DEFINING）とマスタリーはツールチップを個別に確認済み。小ノードは一覧表示の名称＝効果文で記録した。</p>
+<div class="card"><p><b>まず結論</b>：Prophet のツリーは「バフ職」らしくない配分で、<b>Buff Bearer は最大HPと回避の耐久軸</b>、<b>火力は Void Speaker</b>（単体魔法の反響とクリティカル伝播）、<b>Aegis Caller は盾前提</b>、<b>Rune Caller は炎特化＋Void の共有路</b>。杖持ちのソロでは Aegis のブロック系は死にノードになる。</p></div>
+
+<section id="structure">
+<h2>ツリーの構造</h2>
+<div class="card">
+<p>4ルートは中心の星から分岐する経路で、<b>序盤のノードはルート間で共有</b>される（例：Buff Bearer と Aegis Caller は Ghostfoot〜Mending Hymn まで共通、Void Speaker と Rune Caller は Rune Tempo〜Snap Cast の多くを共有）。</p>
+<p>通常ノードは1ポイント。ルートの到達点にある <b>DEFINING は10ポイント</b>。ツールチップ下部の「Cost N」は、そのノードに到達するまでの累計ポイント。</p>
+<p><b>マスタリー</b>は地域ごとに1つ置かれた大型ノードで、その地域の MAJOR を1つ所持すると解放され、<b>1ポイントで選択肢（3〜5択）から1つだけ</b>選べる。未選択の間は全選択肢が無効表示。</p>
+<p>振り直しは無料・無制限（単一ノードの返金も可）。ただし RESET ALL は確認なしで全解除がステージされるので押し間違いに注意。</p>
+</div>
+</section>
+
+<section id="buff">
+<h2>Buff Bearer（55pt／46ノード）— 耐久とヘイストの軸</h2>
+<p>名前から受ける印象と違い、中身は<b>最大HP・回避・ヘイスト</b>を積む耐久軸。小ノードは +1% Max HP が大量に並び、ヘイスト、回避、バフのMPコスト−2%、HP50%未満でのMP回復などが混ざる。締めの DEFINING「Mana Ward」は、MP の厚い Prophet にとって実質的な第2のHPバーになる。</p>
+<table>
+<tr><th>ノード</th><th>種別</th><th>到達Cost</th><th>効果</th></tr>
+<tr><td>Ghostfoot</td><td>MAJOR・SPEED</td><td>5</td><td>ヘイスト+17.05、最大HP+3%、回避+4.65（ほか回避加算あり）</td></tr>
+<tr><td>Oathkeeper</td><td>MAJOR・DEFENCE</td><td>7</td><td>最大HP+7.5%、ヘイスト+7.75</td></tr>
+<tr><td>Choir of Iron</td><td>MAJOR・DEFENCE</td><td>7</td><td>最大HP+7.5%、ヘイスト+9.3</td></tr>
+<tr><td>Rune Tempo</td><td>MAJOR・M-ATK</td><td>7</td><td>ヘイスト+8.9125、最大HP+3.5%、魔法のMPコスト−5%</td></tr>
+<tr><td>Mana Ward</td><td>DEFINING・M-ATK（10pt）</td><td>20</td><td><b>受けるダメージの20%をMPで肩代わり</b>（1ダメ＝1MP）。代わりにスキルのMPコスト+3%</td></tr>
+<tr><td>Hexglass Mantle</td><td>MAJOR・DEFENCE</td><td>22</td><td>最大HP+8.5%、ボスの魔法ダメージ−4%</td></tr>
+</table>
+</section>
+
+<section id="aegis">
+<h2>Aegis Caller（51pt／42ノード）— 盾前提の防御軸</h2>
+<p>最大HPの積み増しは厚いが、DEFINING の Unmoving をはじめ<b>ブロックと盾スキルに依存するノードが多い</b>。盾を装備しない杖持ちでは大半が機能しない。序盤は Buff Bearer と共通で、最大HP系の MAJOR だけを拾う価値はある。</p>
+<table>
+<tr><th>ノード</th><th>種別</th><th>到達Cost</th><th>効果</th></tr>
+<tr><td>Ironbound</td><td>MAJOR・DEFENCE</td><td>12</td><td>最大HP+7.5%、回避+9.3</td></tr>
+<tr><td>Deepwall</td><td>MAJOR・DEFENCE</td><td>13</td><td>最大HP+9%（盾装備時は回避+2.325も）</td></tr>
+<tr><td>Oak and Iron</td><td>MAJOR・DEFENCE</td><td>18</td><td>最大HP+7.5%＋5%、回避+4.65</td></tr>
+<tr><td>Unmoving</td><td>DEFINING・DEFENCE（10pt）</td><td>20</td><td>盾ブロック時に最大HP8%分のシールド（8s、再充填8s）。ただし<b>最大HP−15%</b>。盾必須</td></tr>
+</table>
+<p class="note">小ノードにも「盾装備時ブロック率+1%」「盾スキルの再充填+3%」など盾前提のものが混ざる。</p>
+</section>
+
+<section id="void">
+<h2>Void Speaker（53pt／44ノード）— 魔法火力の軸</h2>
+<p>Prophet の火力はここ。クリティカルと命中を積み、MAJOR は「同じ魔法の連打」「クリティカルの伝播」「単体魔法の反響」と、オートファームの単調な回しと噛み合うものが揃う。序盤の Glacial Thought はスロウ付与時に敵の攻撃・詠唱も遅くする攻防一体。</p>
+<table>
+<tr><th>ノード</th><th>種別</th><th>到達Cost</th><th>効果</th></tr>
+<tr><td>Glacial Thought</td><td>MAJOR・M-ATK</td><td>5</td><td>自スロウは対象の攻撃と詠唱も15%遅くする。最大HP+3.5%、ヘイスト+4.65</td></tr>
+<tr><td>Ashen Verse</td><td>MAJOR・M-ATK</td><td>7</td><td>クリ+8.9125、最大HP+3.5%、燃焼中の敵への魔法ダメ+3%</td></tr>
+<tr><td>Arc Surge</td><td>MAJOR・M-ATK</td><td>11</td><td>魔法クリティカルが対象にもう一度40%で命中し、周囲8以内の敵最大2体にも伝播。最大HP+3.5%、命中+4.65</td></tr>
+<tr><td>Spell Weave</td><td>MAJOR・M-ATK</td><td>12</td><td>命中+8.9125、最大HP+3.5%。同じ魔法を2回続けて撃つと2発目が+4%ダメ</td></tr>
+<tr><td>Storm Lexicon</td><td>MAJOR・M-ATK</td><td>16</td><td>ヘイスト+9.3、最大HP+3.5%、異なる魔法を使うほどヘイスト加算（最大+6.2）</td></tr>
+<tr><td>Echoing Tongue</td><td>DEFINING・M-ATK（10pt）</td><td>24</td><td><b>単体攻撃魔法が、周囲6以内の別の敵1体にも40%のダメージで反響する</b>（反響は反響しない）</td></tr>
+</table>
+</section>
+
+<section id="rune">
+<h2>Rune Caller（58pt／49ノード）— 炎特化＋共有路</h2>
+<p>序盤〜中盤は Void Speaker とほぼ共有で、後半に炎（バーン）特化のノードが分岐する。Prophet の手持ちスキルに炎魔法はないため、炎ラインは Smoulder（マスタリー）で自前バーンを付ける前提の組み立てになる。DEFINING の Glass Cannon は被ダメ増が痛く、耐久重視とは相性が悪い。</p>
+<table>
+<tr><th>ノード</th><th>種別</th><th>到達Cost</th><th>効果</th></tr>
+<tr><td>Stone Skin</td><td>MAJOR・DEFENCE</td><td>5</td><td>最大HP+8.5%、物理スキル被ダメ−5%（盾装備時は回避+7.75も）</td></tr>
+<tr><td>Cinder Psalm</td><td>MAJOR・M-ATK</td><td>12</td><td>クリ+9.3、最大HP+3.5%。自バーンの刻みが30%速くなる（総量は同じ）</td></tr>
+<tr><td>Glass Cannon</td><td>DEFINING・P-ATK（10pt）</td><td>20</td><td>クリ+77.5、ヘイスト+77.5。ただし<b>直接攻撃の被ダメ+15%</b></td></tr>
+</table>
+<p class="note">炎ラインの小ノード：バーン傷害+10%、炎魔法ダメ+3%、燃焼中の敵へのダメ+3%、Wildfire（バーン中の敵が死ぬとバーンが最寄りの敵へ伝播）。</p>
+</section>
+
+<section id="mastery">
+<h2>マスタリー（11クラスター）</h2>
+<p>地域の MAJOR を1つ取ると、その地域のマスタリーが1ポイントで選べるようになる。ソロ狩りで目立つ選択肢だけ抜粋し、全選択肢は備考にまとめた。</p>
+<table>
+<tr><th>地域</th><th>代表的な選択肢</th></tr>
+<tr><td>Starfall／Hexcraft</td><td><b>Primed Curse</b>：デバフを当てた対象への次の攻撃魔法+12%（再充填6s）。Layered Curses：自デバフ1つごとに魔法ダメ+2%（最大6%）。Lasting Bane：ボスへのデバフ持続+20%</td></tr>
+<tr><td>Hushwater／Runeward</td><td><b>First Ward</b>：10秒ごとの最初の被魔法ダメージ−30%。Runic Ward：魔法被ダメで最大HP2%分の吸収ワード</td></tr>
+<tr><td>Cold Harbor／Swift Soles</td><td>Nimble Mend：回避時に最大HPの0.5%回復。Counterstep：回避後の次の攻撃+15%</td></tr>
+<tr><td>Emberwake／Quickened Words</td><td>Sudden Insight：魔法クリで次の詠唱が即時・MP無料（20s）。Snap Cast：詠唱が3%で即時化</td></tr>
+<tr><td>Rimeglass／Snarecraft</td><td>Mire Grip：スロウ中の敵への魔法ダメ+16%。Deep Freeze：スロウ中の敵への魔法クリで2秒凍結＋その一撃の100%ダメ</td></tr>
+<tr><td>Copperhold／Arcane Pierce</td><td>Ward Breaker：魔法クリで対象の魔法被ダメ+30%（4s）。Piercing Word：デバフ後の次の攻撃魔法+10%</td></tr>
+<tr><td>Blackwater／Pyromancy</td><td>Smoulder：自攻撃魔法が一撃の5%分の弱バーンを付与。Searing Heat：自バーンのダメ2倍。Wildfire：バーン伝播</td></tr>
+<tr><td>Tallow Cross／Stoneflesh</td><td>Last Stand：HP35%未満で被ダメ−12%。Stone Layer：戦闘中60sごとに最大HP0.3%分の吸収層</td></tr>
+<tr><td>Marrowgate／Hymnweaver</td><td>味方のバフ保持者を支援する詠唱系（シールド・回復・ヘイスト・浄化・クリ）。パーティ向け</td></tr>
+<tr><td>Silverbrook／Unshaken</td><td>スタン・ルート・スロウへの耐性系（持続短縮、スタン中の被ダメ−10%など）</td></tr>
+<tr><td>Gallows Hill／Bulwark</td><td>ブロック発動時の回避・回復系。盾前提</td></tr>
+</table>
+</section>
+
+<section id="build">
+<h2>ソロ向け配分案（45ポイント、sibylla の実例）</h2>
+<div class="card">
+<p>sibylla（Lv.45）は<b>パッシブを45ポイント全て未使用</b>のまま狩っていた（2026-12-08 確認）。ソロ狩り性能（火力＋耐久）を狙う配分案は次の通り。</p>
+<table>
+<tr><th>配分</th><th>内容</th><th>狙い</th></tr>
+<tr><td>Void Speaker に24</td><td>Rune Tempo → Arc Surge → Spell Weave → <b>Echoing Tongue</b> まで</td><td>単体魔法の反響（+40%が2体目へ）で群れの処理速度を底上げ。Spell Weave は Mind Spike 連打と好相性、Arc Surge はクリ時の伝播</td></tr>
+<tr><td>Buff Bearer に20</td><td>Ghostfoot → Oathkeeper／Choir of Iron → <b>Mana Ward</b> まで</td><td>最大HP+15%級の MAJOR を道中で拾い、被ダメの20%をMP（1,729）で肩代わり。実質の耐久が大きく伸びる</td></tr>
+<tr><td>マスタリーに1</td><td>Hexcraft の <b>Primed Curse</b></td><td>開幕の Curse: Poison から次の攻撃魔法+12%</td></tr>
+</table>
+<p>見送ったもの：Aegis Caller は盾前提のノードが多く杖持ちでは死にやすい。Rune Caller の炎ラインは手持ちスキルに炎がなく、Glass Cannon は被ダメ+15%で耐久方針と衝突する。</p>
+<p class="note">※経路の細部（小ノードの並び）は割り振り時に現物で確認する。振り直しは無料なので、実狩りの数字を見て調整する前提の案。</p>
+</div>
+</section>
+
+<section>
+<h2>未確認事項</h2>
+<div class="card">
+<p>一覧で名称が表示されない小ノードが各ルートに数件ある（確認できた1例は Road＝「+1% Max HP, +2.48 Haste Rating」）。Void Speaker の Witchmark は単体ツールチップを確認できていない。Echoing Tongue と Storm Lexicon の効果文は画面表示で末尾が途切れており、一部未確認。</p>
+</div>
+</section>
+</main>
+<footer>Grimeage II 攻略ノート — Prophetのパッシブツリー（2026-12-08 調査）</footer>
+</body>
+</html>
