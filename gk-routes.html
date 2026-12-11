@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>狩場への移動・Gatekeeper一覧 | Grimeage II 攻略ノート</title>
+<style>
+  :root{--bg:#0b0f14;--panel:#131a22;--panel2:#0f2733;--line:#22303d;--text:#dbe7ee;--muted:#8fa6b3;--accent:#39d0c4;--accent2:#a678f0;--gold:#e8c268;--red:#e06c6c}
+  *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;line-height:1.75}a{color:var(--accent)}
+  nav{position:sticky;top:0;background:rgba(11,15,20,.94);border-bottom:1px solid var(--line);padding:10px 16px;z-index:10}nav a{margin-right:16px;text-decoration:none;font-size:.92rem;white-space:nowrap}
+  main{max-width:960px;margin:0 auto;padding:8px 16px 64px}section{margin-top:40px}h2{border-left:4px solid var(--accent);padding-left:10px;font-size:1.3rem}h3{color:var(--accent2)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+  table{width:100%;border-collapse:collapse;font-size:.94rem}th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}th{color:var(--muted);white-space:nowrap}
+  .note{color:var(--muted);font-size:.9rem}.warn{color:var(--gold)}footer{color:var(--muted);text-align:center;padding:24px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<nav><a href="index.html">&larr; 攻略ノート トップ</a><a href="#basics">移動の定石</a><a href="#gk">Gatekeeper一覧</a><a href="#routes">狩場ルート</a><a href="#todo">未収集</a><a href="world-map.html">ワールドマップ詳細</a><a href="blog.html">日誌</a></nav>
+<main>
+<h1>狩場への移動・Gatekeeper一覧</h1>
+<p>実測記録から整理（2026-12-11時点）。<b class="warn">未確認の項目は「未収集」「未確定」と明記し、推測で埋めていない。</b>収集でき次第この表を埋めていく。</p>
+
+<section id="basics"><h2>移動の定石</h2><div class="card"><ol>
+<li>村・街へ戻る：Scroll of Escape（SoE、詠唱10秒、最寄りの村へ）。攻撃で中断された場合は消費されない。常備20本、15本を切ったら補充。</li>
+<li>街から街へ：Gatekeeper（GK、一律25,000ゴールド、一瞬）。行き先はNPCごとに固定。</li>
+<li>狩場へ：最後の区間だけ Travel（無料、距離で時間がかかる）。SoEでは狩場へは行けない。</li>
+<li>最速パターン：<b>SoEで最寄りの街 → GKで目的地に近い街 → Travelで狩場</b>。</li>
+<li>Travel到着直後は約20秒NPCのTalkが無効。少し待ってから話しかける。ペットが追随していないことがあるので、着いたら確認し、いなければ再召喚。</li>
+</ol></div></section>
+
+<section id="gk"><h2>Gatekeeper一覧（実測済み）</h2>
+<table><tr><th>場所</th><th>NPC</th><th>飛び先（全て25,000G）</th><th>確認</th></tr>
+<tr><td>Hunters Village</td><td>Renna</td><td>Gilran／Gludios／Dark Elven Village／Orc Village／Dwarven Village（全5か所）</td><td>2026-11-20</td></tr>
+<tr><td>Gludios（グルーディオス）</td><td>Rowena</td><td>Gilran／Hunters Village／Talking Island／Elven Village（全4か所）</td><td>2026-12-03</td></tr>
+<tr><td>Talking Island Village</td><td>Bella</td><td>Gludiosのみ</td><td>2026-12-03</td></tr>
+<tr><td>Gilran</td><td>Nadia</td><td>Hunters Village（実使用済み）。<b class="warn">全一覧は未収集</b></td><td>2026-12-05ほか</td></tr>
+<tr><td>Elven Village</td><td>Mirael</td><td>Gludios（実使用済み）。<b class="warn">全一覧は未収集</b></td><td>2026-12-09</td></tr>
+<tr><td>Dark Elven Village</td><td class="warn">未収集</td><td class="warn">未収集</td><td>—</td></tr>
+<tr><td>Orc Village</td><td class="warn">未収集</td><td class="warn">未収集</td><td>—</td></tr>
+<tr><td>Dwarven Village</td><td class="warn">未収集</td><td class="warn">未収集</td><td>—</td></tr>
+</table>
+<p class="note">注意：Gilranの倉庫NPCも Mirael（Warehouse Director）で、Elven VillageのGatekeeper Miraelとは別NPC。</p></section>
+
+<section id="routes"><h2>狩場→最寄りGKポイント／推奨ルート（実測）</h2>
+<table><tr><th>狩場</th><th>Lv帯</th><th>最寄りGKポイント</th><th>ルート・所要の実測</th></tr>
+<tr><td>Pirate Island Bay</td><td>50〜54</td><td>Gludios</td><td>Gludios→Travel約3分20秒。Hunters VillageからはTravel約22分で遠い。Talking Island VillageからBayへ直接Travelは接続なし（Bella→Gludios経由が正規）</td></tr>
+<tr><td>クロマ・タワー（Kroma Tower）</td><td>F5 40〜50／F6 50〜55／F7 56〜60</td><td>Hunters Village</td><td>Rennaにタワー行きは無し。Hunters Village→Travel約5分→Kroma Wardenから入場</td></tr>
+<tr><td>Ant Nest Surroundings North</td><td>46〜50</td><td>Gludios</td><td>Hunters Village→RennaでGludios→Travel。Gludios直行はGludios Outskirts Desert View東端で詰まった実例あり、Ant Nest Northern Entrance（Stormscar Basin）経由が確実。帰りのSoE着地はElven Village</td></tr>
+<tr><td>Dragonfang Camp Central</td><td>41〜45</td><td>Gilran</td><td>Hunters Village→GKでGilran→最後だけTravel。帰りのSoE着地はHunters Village（Gilranではない）</td></tr>
+<tr><td>The King's Bane</td><td>52〜54</td><td class="warn">未確定</td><td>密度は高い。最寄りGKは未収集</td></tr>
+<tr><td>Pale Beach Southeast／North</td><td>54〜55</td><td class="warn">未確定</td><td>湧きが薄い（同時モンスター1〜3体、2026-12-11実測）。最寄りGKは未収集</td></tr>
+<tr><td>Parched Vent（Cinderbreak）</td><td>56〜57</td><td class="warn">未確定</td><td>Saltwind Camp・Parched VentにGK表示なし（2026-12-11確認）。Gludios／Huntersの既知GK一覧にもキャンプ行きは無い。Travelが非常に長く、途中で止まる実例もあり。近いGKがあるなら未収集のGK一覧（Nadia／Mirael／Dark・Orc・Dwarf）側</td></tr>
+</table></section>
+
+<section id="todo"><h2>次回メンテで収集するもの（未収集）</h2><div class="card"><ul>
+<li>Gilran Nadia／Elven Village Mirael の飛び先全一覧</li>
+<li>Dark Elven Village／Orc Village／Dwarven Village のGatekeeper名と飛び先全一覧</li>
+<li>Saltwind Camp／Parched Vent方面へ近づける飛び先が上記に無いか</li>
+<li>King's Bane／Pale Beach／Parched Vent へのTravel表示時間（最寄り街から）</li>
+</ul><p>収集できたらこの表の「未収集」を埋め、狩場ごとの最寄りGKを確定させる。</p></div></section>
+</main>
+<footer>Grimeage II 攻略ノート</footer>
+</body>
+</html>
