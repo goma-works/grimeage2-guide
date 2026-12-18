@@ -1,1 +1,6 @@
-{"version": "0.10.115", "zipUrl": "https://goma-works.github.io/grimeage2-guide/ext/grimeage-control-v0.10.115.zip", "sha256": "987a45dacf8cdc5fbeaa723d6a52404231763601cc9753a955b0348a95aad3ae"}
+{
+  "version": "0.10.116",
+  "zipUrl": "https://goma-works.github.io/grimeage2-guide/ext/grimeage-control-v0.10.116.zip",
+  "sha256": "446287d1ec1d08868e9c1c9064411bfb1774bdcc0306fdadfa2f357507e56a93",
+  "file": "grimeage-control-v0.10.116.zip"
+}
