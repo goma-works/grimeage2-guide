@@ -1,1 +1,5 @@
-{"version": "4.14", "zipUrl": "https://goma-works.github.io/grimeage2-guide/relay/grimeage-relay-v4.14.zip", "sha256": "be08e47217435a0b3e4471d4d57b482465304f28d0d974683188bea4da49850e"}
+{
+  "version": "4.15",
+  "zipUrl": "https://goma-works.github.io/grimeage2-guide/relay/grimeage-relay-v4.15.zip",
+  "sha256": "f2f55f3c157b0059cc16799e162d952beb3e1ba79dea400da13a9644def469c4"
+}
