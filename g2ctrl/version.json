@@ -1,5 +1,6 @@
 {
-  "version": "4.20",
+  "version": "4.21",
   "zipUrl": "https://goma-works.github.io/grimeage2-guide/g2ctrl/g2ctrl-v4.20.zip",
-  "sha256": "b386f773b48be69f70763d9335a65c6dc1105d1d784339fd167f12af19848017"
+  "sha256": "742690fc75bb9f013fb33999a521bfdd03effa71ae8a6d3a354c32d7c6e18e93",
+  "url": "g2ctrl-v4.21.zip"
 }
