@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grimeage II ライブマップ</title>
+<style>
+  html, body { margin:0; padding:0; background:#101410; color:#e8eee8;
+               font-family:sans-serif; }
+  header { background:#1a241a; padding:8px 12px; font-size:14px;
+           border-bottom:1px solid #35543a; display:flex;
+           justify-content:space-between; align-items:center; gap:8px;
+           flex-wrap:wrap; }
+  header .title { font-weight:bold; }
+  #sampleBadge { font-size:11px; background:#6b5510; color:#ffe9a8;
+                 border:1px solid #a8862a; border-radius:10px;
+                 padding:2px 8px; }
+  #updated { font-size:11px; color:#8fa88f; }
+  #mapWrap { position:relative; width:100%; max-width:1100px; margin:0 auto;
+             line-height:0; overflow:hidden; touch-action:none; }
+  #mapStage { position:relative; transform-origin:0 0; line-height:0; }
+  #mapImg { width:100%; height:auto; display:block; }
+  #ovTools { position:absolute; right:8px; top:8px; z-index:5; line-height:1;
+             display:flex; gap:6px; align-items:center; }
+  #ovTools button { background:rgba(26,36,26,.85); color:#e8eee8;
+             border:1px solid #35543a; border-radius:6px; padding:7px 11px;
+             font-size:14px; cursor:pointer; }
+  #ovScale { font-size:12px; color:#e8eee8; background:rgba(26,36,26,.85);
+             border-radius:6px; padding:6px 8px; }
+  .pin { position:absolute; transform:translate(-50%,-100%);
+         background:none; border:0; padding:0; cursor:pointer;
+         line-height:1.1; text-align:center; -webkit-tap-highlight-color:transparent; }
+  .pin .dot { display:block; margin:0 auto; width:14px; height:14px;
+              border-radius:50%; border:2px solid #fff;
+              box-shadow:0 1px 4px rgba(0,0,0,.6); }
+  .pin .lbl { display:inline-block; margin-top:2px; font-size:11px;
+              background:rgba(10,14,10,.78); color:#fff; border-radius:4px;
+              padding:1px 5px; white-space:nowrap; }
+  .pin .lbl .age { color:#b9c4b9; font-size:10px; }
+  .pin.fresh .dot { background:#35d465; }
+  .pin.stale .dot { background:#e8b93e; }
+  .pin.old   .dot { background:#9aa0a6; }
+  .pin.old   { opacity:.72; }
+  .pin.zone  .dot { background:rgba(87,167,255,.25); border-color:#57a7ff; }
+  #legend { max-width:1100px; margin:0 auto; padding:8px 12px; font-size:12px;
+            color:#b9c4b9; display:flex; gap:14px; flex-wrap:wrap; }
+  #legend .sw { display:inline-block; width:10px; height:10px; border-radius:50%;
+                border:2px solid #fff; vertical-align:-1px; margin-right:4px; }
+  #list { max-width:1100px; margin:0 auto; padding:0 12px 16px; }
+  #list table { width:100%; border-collapse:collapse; font-size:13px; }
+  #list th, #list td { border-bottom:1px solid #2c3a2c; padding:5px 6px;
+                       text-align:left; }
+  #list th { color:#8fa88f; font-weight:normal; font-size:11px; }
+  #list tr.row { cursor:pointer; }
+  /* ---- zoom view ---- */
+  #zoomView { display:none; position:fixed; inset:0; background:#eef1f4;
+              color:#1c2733; flex-direction:column; z-index:10; }
+  #zoomView.open { display:flex; }
+  #zoomHead { flex:none; display:flex; align-items:center; gap:8px;
+              padding:8px 10px; background:#dde4ea; border-bottom:1px solid #b9c7d4;
+              flex-wrap:wrap; }
+  #zoomHead .who { font-weight:bold; font-size:15px; }
+  #zoomHead .sub { font-size:11px; color:#5a6b7a; }
+  #zoomHead button, #zoomFoot button { background:#2e5d3a; color:#fff; border:0;
+              border-radius:6px; padding:7px 12px; font-size:13px; cursor:pointer; }
+  #zoomHead .zbtn { background:#46617a; padding:7px 10px; }
+  #zoomCanvasWrap { flex:1; position:relative; overflow:hidden; }
+  #zoomCanvas { position:absolute; inset:0; width:100%; height:100%;
+                touch-action:manipulation; }
+  #zoomFoot { flex:none; background:#dde4ea; border-top:1px solid #b9c7d4;
+              padding:6px 10px; font-size:12px; color:#33424f;
+              max-height:30vh; overflow-y:auto; }
+  #zoomFoot .far { margin:2px 0; }
+  /* ---- PTL移動指示（v1.5、リレー v4.17+） ---- */
+  #orderBar { flex:none; background:#fdf6e0; border-top:1px solid #d8c26a;
+              padding:6px 10px; font-size:12px; color:#4a3f14; }
+  #orderBar .ostate { font-weight:bold; }
+  #orderBar button { background:#8a6d1a; color:#fff; border:0; border-radius:6px;
+                     padding:4px 10px; font-size:12px; cursor:pointer; margin-left:8px; }
+  #orderBar .ohist { color:#7a6c33; font-size:11px; margin-top:3px; }
+  #orderBar .oshadow { color:#7a6c33; font-size:11px; }
+  #moveSheet { position:fixed; inset:0; background:rgba(16,20,16,.45);
+               display:flex; align-items:center; justify-content:center; z-index:60; }
+  #moveSheet[hidden] { display:none; }
+  #moveSheet .box { background:#fff; color:#1c2733; border-radius:10px;
+                    padding:16px 18px; max-width:86vw; width:340px;
+                    box-shadow:0 6px 24px rgba(0,0,0,.35); font-size:14px; }
+  #moveSheet .box .ttl { font-weight:bold; font-size:15px; margin-bottom:8px; }
+  #moveSheet .box .row { margin:4px 0; color:#33424f; font-size:13px; }
+  #moveSheet .box .err { color:#b3261e; font-size:12px; margin-top:6px; }
+  #moveSheet .box .btns { display:flex; gap:8px; margin-top:12px; }
+  #moveSheet .box button { flex:1; border:0; border-radius:6px; padding:10px;
+                           font-size:14px; cursor:pointer; }
+  #moveGo { background:#2e5d3a; color:#fff; }
+  #moveCancelBtn { background:#dde4ea; color:#33424f; }
+  /* ---- ステータス表示（v1.2） ---- */
+  .pin .bars { display:block; width:46px; margin:2px auto 0; }
+  .pin .bar { display:block; }
+  .bar { height:4px; background:rgba(10,14,10,.45); border:1px solid rgba(255,255,255,.35);
+         border-radius:2px; overflow:hidden; margin-top:1px; line-height:0; }
+  .bar > i { display:block; height:100%; }
+  .bar.hp > i { background:#39d353; }
+  .bar.hp.mid > i { background:#e8b93e; }
+  .bar.hp.low > i { background:#e5484d; }
+  .bar.mp { height:3px; } .bar.mp > i { background:#4f9cf9; }
+  .bar.pet { height:3px; } .bar.pet > i { background:#b07fe8; }
+  .pin .petlbl { font-size:9px; color:#e6dbfa; white-space:nowrap; }
+  .pin.dead .dot { background:#15181c; border-color:#777; }
+  .pin.dead .lbl { opacity:.8; }
+  .pin.combat .dot { animation:pulse 1s ease-out infinite; }
+  @keyframes pulse { 0% { box-shadow:0 0 0 0 rgba(229,72,77,.75); }
+                     100% { box-shadow:0 0 0 8px rgba(229,72,77,0); } }
+  td .bar { width:64px; display:inline-block; vertical-align:middle; margin-right:5px;
+            background:rgba(255,255,255,.14); border-color:rgba(255,255,255,.18); }
+  td .bar.mp, td .bar.pet { height:4px; }
+  /* ---- 詳細カード ---- */
+  #card { position:fixed; left:0; right:0; bottom:0; z-index:20;
+          background:rgba(16,22,16,.97); color:#e8eee8;
+          border-top:2px solid #35543a; padding:10px 12px 14px;
+          max-height:52vh; overflow-y:auto; font-size:13px;
+          max-width:1100px; margin:0 auto; box-sizing:border-box; }
+  #card[hidden] { display:none; }
+  .cardHead { display:flex; align-items:center; gap:8px; margin-bottom:6px; }
+  .cardName { font-weight:bold; font-size:16px; }
+  .cardHead button { background:#2e5d3a; color:#fff; border:0; border-radius:6px;
+                     padding:6px 10px; font-size:12px; cursor:pointer; }
+  #cardClose { background:#46617a; }
+  #cardBody .bar { width:150px; display:inline-block; vertical-align:middle;
+                   margin-right:6px; background:rgba(255,255,255,.14); }
+  #cardBody table { border-collapse:collapse; }
+  #cardBody td { padding:2px 10px 2px 0; vertical-align:top; }
+  #cardBody .k { color:#8fa88f; font-size:11px; }
+  #cardBody .prow { display:flex; align-items:center; gap:6px; margin:2px 0; }
+  #cardBody .prow .bar { width:70px; }
+  #cardBody .prow .nm { min-width:76px; }
+</style></head><body>
+<header>
+  <span class="title">Grimeage II ライブマップ</span>
+  <span id="sampleBadge">サンプルデータ表示中</span>
+  <span id="updated">—</span>
+  <span id="relayStatus"></span>
+</header>
+<details id="relayPanel" style="padding:6px 12px;background:#162016;font-size:12px">
+  <summary>リレー登録（複数リレー横断表示）</summary>
+  <div id="relayList"></div>
+  <button type="button" id="relayAdd">＋ リレーを追加</button>
+  <span>登録した全リレーの /map/positions を集めてマージ表示します。応答のないリレーは「応答なし」と表示し、残りのリレーだけで表示します。同じキャラが複数リレーに出た場合は新しい方（ageSec が小さい方）を正とします。</span>
+</details>
+<div id="mapWrap">
+  <div id="mapStage">
+    <img id="mapImg" src="assets/livemap/world-tiles-4096.jpg" alt="ワールドマップ">
+  </div>
+  <div id="ovTools">
+    <button type="button" id="ovOut">−</button>
+    <span id="ovScale">×1</span>
+    <button type="button" id="ovIn">＋</button>
+    <button type="button" id="ovReset">全体</button>
+  </div>
+</div>
+<div id="legend">
+  <span><span class="sw" style="background:#35d465"></span>新しい（20秒未満）</span>
+  <span><span class="sw" style="background:#e8b93e"></span>やや古い（3分未満）</span>
+  <span><span class="sw" style="background:#9aa0a6"></span>古い</span>
+  <span><span class="sw" style="background:rgba(87,167,255,.25);border-color:#57a7ff"></span>ゾーン単位のみ</span>
+  <span><span class="sw" style="background:#e67e22;border-color:#e67e22"></span>モンスター（拡大図）</span>
+  <span>バーの色: 緑=HP / 青=MP / 紫=ペット</span>
+  <span>ピンをタップするとそのゾーンの拡大図＋詳細</span>
+  <span>全体図: ＋/−ボタン・ドラッグ・ピンチ・ホイールで拡大と移動（最大×8、深い拡大では高解像度画像に切替）</span>
+</div>
+<div id="list"></div>
+
+<div id="card" hidden>
+  <div class="cardHead">
+    <span class="cardName" id="cardName">—</span>
+    <span id="cardState"></span>
+    <span style="flex:1"></span>
+    <button type="button" id="cardCenter">中心にする</button>
+    <button type="button" id="cardClose">閉じる</button>
+  </div>
+  <div id="cardBody"></div>
+</div>
+
+<div id="zoomView">
+  <div id="zoomHead">
+    <button type="button" id="backBtn">← 全体図</button>
+    <span class="who" id="zoomWho">—</span>
+    <span class="sub" id="zoomSub">—</span>
+    <span style="flex:1"></span>
+    <button type="button" class="zbtn" id="zFit">全体</button>
+    <button type="button" class="zbtn" id="zOut">−</button>
+    <span class="sub" id="zScale">2 px/単位</span>
+    <button type="button" class="zbtn" id="zIn">＋</button>
+  </div>
+  <div id="zoomCanvasWrap"><canvas id="zoomCanvas"></canvas></div>
+  <div id="orderBar" hidden></div>
+  <div id="zoomFoot"></div>
+</div>
+
+<div id="moveSheet" hidden>
+  <div class="box">
+    <div class="ttl" id="moveTitle">PTLを移動</div>
+    <div class="row" id="moveCoord"></div>
+    <div class="row" id="moveDensity"></div>
+    <div class="err" id="moveErr"></div>
+    <div class="btns">
+      <button type="button" id="moveCancelBtn">やめる</button>
+      <button type="button" id="moveGo">移動する</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* ================================================================
+   ライブマップ v1.6（モンスター情報＋交戦ライン）
+   v1.6 の変更（2026-12-23、本人決定の表示規則）: 拡張タップ
+   （v0.10.212）がモンスターの名前・レベル・HP と交戦ペアを
+   拾い、リレー（v4.18）が集約して渡すようになった。
+   - モンスターの名前＋レベルは「直接表示・ただしズームを
+     寄せた時だけ」（ppu >= 2）。近くの同種はラベルを1つに
+     寄せて「名前 Lv.○ ×N」と出す。HP は数字でなく点の下の
+     細バーで示す。
+   - 交戦中はキャラとモンスターを赤の細めの破線で繋ぐ
+     （engagements、鮮度つき。古いペアはリレー側で消える）。
+   ライブマップ v1.5（PTL移動指示）
+   v1.5 の変更（2026-12-23）: 方眼紙マップの地面ダブルタップで
+   そのゾーンの ★PTL への移動指示を確認シート経由で送れる
+   （POST /agent/ptl-move、移動専用トークン Cookie 認証、
+   リレー v4.17+）。指示の状態・履歴と自動モードのシャドー
+   判定をグリッド下のバーに表示する。設計:
+   design/livemap-ptl-move-order-design-2026-12-23.md。
+   ライブマップ v1.4（ゾーン全体フィット表示）
+   v1.4 の変更（2026-12-23、使い方の指定: 最大まで引いてゾーン全体を
+   表示した時にモンスターの密集が一目で分かるように）:
+   - 拡大グリッドに「全体」ボタンを追加。同ゾーンのキャラ＋モンスター
+     の広がり（バウンディングボックス）が画面に収まる倍率と中心を
+     自動で設定する。ズーム段階の下限も 0.05 px/単位まで拡張。
+   - モンスターの点は画面 px 基準の大きさを保ち（低倍率では半径を
+     少し大きくする）、密集が塊として読める形にした。
+   - 低倍率では太線・座標ラベルも適応化（間引き）して可読性を維持。
+   v1.3 の変更（2026-12-23、本人フィードバック「もう一息拡大できても
+   いい」「方眼紙をもっと細かく」への対応）:
+   - 全体図に拡大・移動を追加（上限 ×8。＋/−ボタン／ドラッグ／ピンチ／
+     ホイール）。×2.5 以上に拡大したら高解像度画像（8192幅）を遅延
+     読み込みして差し替える（初期表示は従来の 4096幅のまま軽く保つ）。
+     リレー配信時は /map/image?res=hi が 8192幅を返す（v4.15+）。
+   - 拡大グリッドのズーム段階上限を 8 → 32 px/単位に引き上げ。
+   - グリッド細線をズーム適応に変更: 画面上で約24px以上になる最小の
+     単位ステップ（1/2/5/10/20/50）を自動選択し、低ズームでは粗く、
+     深いズームでは 5→2→1単位まで細かくなる。太線 100単位と座標
+     ラベルは従来どおり不変。
+   v1.2 の表示仕様:
+   - 全体図ピン: 名前＋鮮度色に加え、HP/MP バー（ペットは紫バー＋名前）、
+     死亡は黒ドット、戦闘中は赤リングのパルス。
+   - タップ → そのキャラのゾーンの方眼紙マップ（同ゾーンのキャラ全員を
+     絶対座標でプロット＋モンスターの点＋各キャラの HP/MP バー）＋
+     詳細カード（実数・ペット・討伐・座標と鮮度・PT メンバー）。
+   - データは fetchPositions() が毎秒ポーリングする。
+   - データ供給口: fetchPositions() が下記フォーマットの JSON を返す。
+     リレーの位置集約エンドポイント（GET /map/positions、リレー
+     v4.12+）から取得し、取得できない環境ではサンプルデータに
+     フォールバックする（バッジ表示で区別できる）。
+       { at, sample, characters: [
+           { name, zone, precision: 'stream'|'zone',
+             cid,             // ストリーム上の characterId（v4.18+、交戦ペアの結合用）
+             x, y,            // ゲーム内絶対座標（stream時）
+             ageSec, moving,  // 観測の古さ
+             pin: {x, y},     // マップ空間のゾーンピン座標（下記較正）
+             plot: {u, v},    // 全体図上の正規化位置 0..1（pin があれば自動換算）
+             st: { hp, hpMax, hpPct, mp, mpMax, mpPct,   // 本人ステータス
+                   pet: {name, hp, hpMax, hpPct} | null,
+                   cls, level, xpPct, defeats, xp, gold, deaths,
+                   dead, online, onCharSelect, inCombat,
+                   target: {name, hpPct, level} | null },
+             party: [ {name, hpPct, mpPct, self} ] | null }
+         ],
+         monsters: [ {id, x, y, ageSec, moving, zone,
+                      name, level, hp, hpMax, infoAgeSec} ],  // ゾーン拡大用（情報は v4.18+）
+         engagements: [ {aId, aType, tId, tType, zone, ageSec} ] }  // 交戦ペア（v4.18+）
+   - 地図画像と較正（2026-12-23 確定）:
+     画像はゲーム配信タイル素材を原寸で組み立てた全面図
+     （maps/world-tiles-full.webp 10240×9216）の 4096 幅派生。
+     マップ空間は 1024 × 921.6 単位、原寸画像で 10 px/単位、原点は左上。
+     ゾーンピン座標はこのマップ空間の値そのもので、画像へ線形に落ちる:
+       画像px = ピン × 10（原寸時）, plot.u = pin.x / 1024, plot.v = pin.y / 921.6
+     実地検算済み（タイル画像上の切り出し確認）: Talking Island ピン
+     (94.35,729.6) は島の村の真上、Bridge ピン (354.55,601.8) は川の橋の
+     真上、Sulfur Gorge (656,542) は溶岩のある峡谷、Central Area
+     (62.5,667.4) は西岸の緑地に落ちた。
+     ※旧記録の「819.2 空間」は誤称（819.2 = タイル刻み 204.8×4 の値）。
+       換算は不要で、ピンをそのまま使うのが正。
+     ※ゲーム内絶対座標 (x,y) はマップ空間へ線形投影できない（実測済み）。
+       全体図はゾーンピンで、拡大ビューは絶対座標のローカルプロットで担う。
+   ================================================================ */
+var MAP_IMAGE_URL = 'assets/livemap/world-tiles-4096.jpg';
+var MAP_IMAGE_HI_URL = 'assets/livemap/world-tiles-8192.jpg';
+var MAP_SPACE = { w: 1024, h: 921.6 };   // マップ空間（単位）
+function pinToPlot(px, py){ return { u: px / MAP_SPACE.w, v: py / MAP_SPACE.h }; }
+document.getElementById('mapImg').src = MAP_IMAGE_URL;
+
+/* ---- サンプルデータ（表示確認用） ----
+   abs 座標は 2026-12-23 実測の Bridge クラスタの実値を流用。
+   pin は実測ゾーンピン（マップ空間）。Bridge の5名は同一ピンに重なるため
+   クラスタ表示用に数単位だけずらしてある。 */
+var SAMPLE_LOADED_AT = Date.now();
+var SAMPLE = {
+  sample: true,
+  characters: [
+    { name:'TECHNE',  cid:7399, zone:'Gludios Outskirts Bridge', precision:'stream', x:17317.65, y:23899.00, ageSec:3,    moving:false, pin:{x:354.55, y:601.8},
+      st:{ hp:1080, hpMax:1080, hpPct:100, mp:1007, mpMax:1007, mpPct:100, pet:{name:'Mechanical Golem', hp:403, hpMax:700, hpPct:57.6}, cls:'Warsmith', level:30, xpPct:null, defeats:2444, xp:46241, gold:9095, deaths:11, dead:false, online:true, onCharSelect:false, inCombat:true, target:{name:'Marshland Toad', hpPct:63, level:25} } },
+    { name:'CHORUS',  cid:7396, zone:'Gludios Outskirts Bridge', precision:'stream', x:17311.02, y:23910.92, ageSec:9,    moving:false, pin:{x:352.05, y:600.3},
+      st:{ hp:1041, hpMax:1041, hpPct:100, mp:957, mpMax:957, mpPct:100, pet:null, cls:'Bladedancer', level:28, xpPct:null, defeats:1988, xp:33292, gold:4842, deaths:2, dead:false, online:true, onCharSelect:false, inCombat:true, target:null } },
+    { name:'NIKE',    cid:7397, zone:'Gludios Outskirts Bridge', precision:'stream', x:17311.33, y:23905.86, ageSec:14,   moving:true,  pin:{x:353.05, y:602.8},
+      st:{ hp:929, hpMax:936, hpPct:99.3, mp:1373, mpMax:1387, mpPct:99, pet:null, cls:'Warcryer', level:28, xpPct:null, defeats:0, xp:0, gold:0, deaths:0, dead:false, online:true, onCharSelect:false, inCombat:false, target:null } },
+    { name:'ERATO',   cid:7398, zone:'Gludios Outskirts Bridge', precision:'stream', x:17316.90, y:23914.72, ageSec:26,   moving:false, pin:{x:357.05, y:599.8},
+      st:{ hp:712, hpMax:990, hpPct:71.9, mp:640, mpMax:880, mpPct:72.7, pet:null, cls:'Swordsinger', level:29, xpPct:null, defeats:0, xp:0, gold:0, deaths:3, dead:false, online:true, onCharSelect:false, inCombat:true, target:null } },
+    { name:'PANACEA', cid:7400, zone:'Gludios Outskirts Bridge', precision:'stream', x:17302.93, y:23906.22, ageSec:6,    moving:false, pin:{x:351.05, y:602.3},
+      st:{ hp:980, hpMax:980, hpPct:100, mp:1500, mpMax:1500, mpPct:100, pet:null, cls:'Bishop', level:29, xpPct:null, defeats:0, xp:0, gold:0, deaths:0, dead:false, online:true, onCharSelect:false, inCombat:true, target:null } },
+    { name:'BOREAS',  zone:'Central Area',  precision:'stream', x:16980.00, y:24120.00, ageSec:1500, moving:false, pin:{x:62.5, y:667.4},
+      st:{ hp:500, hpMax:600, hpPct:83.3, mp:800, mpMax:883, mpPct:90.6, pet:null, cls:'Dark Wizard', level:17, xpPct:32, defeats:120, xp:5400, gold:2100, deaths:1, dead:false, online:false, onCharSelect:false, inCombat:false, target:null } },
+    { name:'muse',    zone:'Sulfur Gorge',  precision:'zone',   x:null, y:null, ageSec:312, moving:false, pin:{x:656, y:542},
+      st:{ hp:1837, hpMax:1837, hpPct:100, mp:1900, mpMax:2506, mpPct:75.8, pet:{name:'Corrupted Man', hp:816, hpMax:816, hpPct:100}, cls:'Necromancer', level:63, xpPct:null, defeats:3507, xp:349863, gold:36255, deaths:0, dead:false, online:true, onCharSelect:false, inCombat:false, target:null } }
+  ],
+  monsters: [
+    { id:101, x:17250, y:23850, ageSec:4,   moving:false, zone:'Gludios Outskirts Bridge', name:'Marshland Toad', level:25, hp:1100, hpMax:1750, infoAgeSec:2 },
+    { id:102, x:17380, y:23960, ageSec:12,  moving:true,  zone:'Gludios Outskirts Bridge', name:'Bandit Warrior', level:23, hp:1807, hpMax:1807, infoAgeSec:5 },
+    { id:103, x:17190, y:23990, ageSec:45,  moving:false, zone:'Gludios Outskirts Bridge', name:'Marshland Toad', level:25, hp:400, hpMax:1750, infoAgeSec:20 },
+    { id:104, x:17440, y:23880, ageSec:150, moving:false, zone:'Gludios Outskirts Bridge' },
+    { id:105, x:17330, y:24080, ageSec:400, moving:false, zone:'Gludios Outskirts Bridge', name:'Bandit Warrior', level:23, hp:900, hpMax:1807, infoAgeSec:60 },
+    { id:106, x:21000, y:21000, ageSec:30,  moving:false, zone:'Sulfur Gorge', name:'Sulfur Fume Shade', level:57, hp:5200, hpMax:6000, infoAgeSec:10 }
+  ],
+  engagements: [
+    { aId:7399, aType:'player', tId:101, tType:'monster', zone:'Gludios Outskirts Bridge', ageSec:1 },
+    { aId:102, aType:'monster', tId:7398, tType:'player', zone:'Gludios Outskirts Bridge', ageSec:2 }
+  ]
+};
+var SAMPLE_PARTY = [
+  { name:'TECHNE', hpPct:100, mpPct:100 }, { name:'CHORUS', hpPct:100, mpPct:100 },
+  { name:'NIKE', hpPct:99.3, mpPct:99 }, { name:'ERATO', hpPct:71.9, mpPct:72.7 },
+  { name:'PANACEA', hpPct:100, mpPct:100 }
+];
+function samplePositions(){
+  var now = Date.now();
+  var data = JSON.parse(JSON.stringify(SAMPLE));
+  data.at = now;
+  var drift = Math.floor((now - SAMPLE_LOADED_AT) / 1000);
+  data.characters.forEach(function(c){
+    c.ageSec += drift;
+    if (c.pin) c.plot = pinToPlot(c.pin.x, c.pin.y);
+    if (c.zone === 'Gludios Outskirts Bridge') {
+      c.party = SAMPLE_PARTY.map(function(m){
+        return { name: m.name, hpPct: m.hpPct, mpPct: m.mpPct, self: m.name === c.name };
+      });
+    } else {
+      c.party = null;
+    }
+  });
+  (data.monsters || []).forEach(function(m){ m.ageSec += drift; });
+  (data.engagements || []).forEach(function(e){ e.ageSec += drift; });
+  return Promise.resolve(data);
+}
+/* ---- 複数リレー対応（2026-12-28 宿題3） ----
+   登録リストは動的（追加すると入力欄が増える）。保存は localStorage
+   'livemap.relays'。加えて、各リレーが GET /map/relays で配る共有リスト
+   （全リレーで同じ内容）があれば、それを初期値として取り込む。
+   どのリレーのアドレスから開いても、ページ側が全リレーの
+   /map/positions を集めてマージするため同じ表示になる。 */
+var RELAY_STORAGE_KEY = 'livemap.relays.v1';
+var DEFAULT_RELAYS = ['http://100.81.129.40:8765'];
+function normalizeRelayBase(v){
+  v = String(v || '').trim();
+  if (!v) return '';
+  if (!/^https?:\/\//i.test(v)) v = 'http://' + v;
+  return v.replace(/\/+$/, '');
+}
+function loadRelayList(){
+  var list = [];
+  try {
+    var saved = JSON.parse(localStorage.getItem(RELAY_STORAGE_KEY) || 'null');
+    if (Array.isArray(saved)) list = saved;
+  } catch (e) {}
+  if (!list.length) {
+    list = DEFAULT_RELAYS.slice();
+    // リレー配信ページでは同一オリジンも候補に入れる（同じ /map を
+    // どのリレーから開いても全リレーを読むため）。
+    if (/^https?:$/.test(location.protocol)) {
+      var self = location.origin;
+      if (list.indexOf(self) < 0) list.unshift(self);
+    }
+  }
+  var seen = {}, out = [];
+  list.forEach(function(v){
+    var n = normalizeRelayBase(v);
+    if (n && !seen[n]) { seen[n] = 1; out.push(n); }
+  });
+  return out.length ? out : DEFAULT_RELAYS.slice();
+}
+var relayList = loadRelayList();
+var relayHealth = {};   // base -> true(応答あり) | false(応答なし)
+function saveRelayList(){
+  try { localStorage.setItem(RELAY_STORAGE_KEY, JSON.stringify(relayList)); } catch (e) {}
+}
+function renderRelayPanel(){
+  var box = document.getElementById('relayList');
+  if (!box) return;
+  box.innerHTML = '';
+  relayList.forEach(function(base, i){
+    var row = document.createElement('div');
+    row.style.margin = '4px 0';
+    var input = document.createElement('input');
+    input.type = 'text'; input.value = base; input.size = 36;
+    input.setAttribute('data-relay-idx', i);
+    input.addEventListener('change', function(){
+      var n = normalizeRelayBase(input.value);
+      if (n) { relayList[i] = n; saveRelayList(); tick(); }
+    });
+    var st = document.createElement('span');
+    st.textContent = relayHealth[base] === false ? ' 応答なし' :
+                     relayHealth[base] === true ? ' 応答あり' : '';
+    st.style.color = relayHealth[base] === false ? '#ff9a8a' : '#8fd48f';
+    var del = document.createElement('button');
+    del.type = 'button'; del.textContent = '削除';
+    del.addEventListener('click', function(){
+      relayList.splice(i, 1); saveRelayList(); renderRelayPanel(); tick();
+    });
+    row.appendChild(input); row.appendChild(st); row.appendChild(del);
+    box.appendChild(row);
+  });
+  var rs = document.getElementById('relayStatus');
+  if (rs) {
+    var down = relayList.filter(function(b){ return relayHealth[b] === false; });
+    rs.textContent = down.length ? ('応答なし: ' + down.join(', ')) : '';
+    rs.style.color = '#ff9a8a';
+  }
+}
+/* 共有リストの取り込み: 登録済みリレーの /map/relays が返す
+   {relays:[...]} を、ローカル未保存のときだけ初期値として採用する。 */
+(function adoptSharedRelayList(){
+  var hadSaved = false;
+  try { hadSaved = !!localStorage.getItem(RELAY_STORAGE_KEY); } catch (e) {}
+  if (hadSaved) return;
+  var bases = relayList.slice();
+  var done = false;
+  bases.forEach(function(base){
+    fetch(base + '/map/relays').then(function(r){
+      if (!r.ok) throw new Error('relays http ' + r.status);
+      return r.json();
+    }).then(function(j){
+      if (done || !j || !Array.isArray(j.relays) || !j.relays.length) return;
+      var merged = [], seen = {};
+      j.relays.concat(relayList).forEach(function(v){
+        var n = normalizeRelayBase(v);
+        if (n && !seen[n]) { seen[n] = 1; merged.push(n); }
+      });
+      if (merged.length) { done = true; relayList = merged; renderRelayPanel(); tick(); }
+    }).catch(function(){});
+  });
+})();
+document.getElementById('relayAdd').addEventListener('click', function(){
+  relayList.push('');
+  renderRelayPanel();
+  var inputs = document.querySelectorAll('#relayList input');
+  var last = inputs[inputs.length - 1];
+  if (last) { last.value = ''; last.focus(); }
+});
+
+function fetchOneRelay(base){
+  return fetch(base + '/map/positions').then(function(r){
+    if (!r.ok) throw new Error('positions http ' + r.status);
+    return r.json();
+  }).then(function(data){ relayHealth[base] = true; return data; })
+    .catch(function(){ relayHealth[base] = false; return null; });
+}
+function mergePositions(datas){
+  // datas: 応答したリレーの positions 配列。キャラは名前で畳み、
+  // ageSec が小さい（新しい）方を正とする。party はメンバーの
+  // どれかが持っていれば全員分に行き渡るため、分かれた PT も
+  // 1つの PT として見える。
+  var byName = {}, monsters = {}, engagements = {}, orders = [], events = [];
+  var anySample = false;
+  datas.forEach(function(data){
+    if (!data) return;
+    if (data.sample) anySample = true;
+    (data.characters || []).forEach(function(c){
+      var cur = byName[c.name];
+      if (!cur || (c.ageSec != null && (cur.ageSec == null || c.ageSec < cur.ageSec))) {
+        if (c.pin && !c.plot) c.plot = pinToPlot(c.pin.x, c.pin.y);
+        byName[c.name] = c;
+      }
+    });
+    (data.monsters || []).forEach(function(m){
+      var k = String(m.zone || '') + '#' + String(m.id);
+      var cur = monsters[k];
+      if (!cur || (m.ageSec != null && (cur.ageSec == null || m.ageSec < cur.ageSec))) monsters[k] = m;
+    });
+    (data.engagements || []).forEach(function(e){
+      var k = [e.aId, e.aType, e.tId, e.tType, e.zone].join('|');
+      var cur = engagements[k];
+      if (!cur || (e.ageSec != null && (cur.ageSec == null || e.ageSec < cur.ageSec))) engagements[k] = e;
+    });
+    if (Array.isArray(data.orders)) orders = orders.concat(data.orders);
+    if (Array.isArray(data.orderEvents)) events = events.concat(data.orderEvents);
+  });
+  var chars = Object.keys(byName).map(function(k){ return byName[k]; });
+  // party の横断マージ: 同じ party 名簿を持つキャラ同士で名簿を共有する
+  chars.forEach(function(c){
+    if (!c.party) return;
+    var key = c.party.map(function(m){ return m.name; }).sort().join(',');
+    chars.forEach(function(o){
+      if (o !== c && !o.party && c.party.some(function(m){ return m.name === o.name; })) {
+        o.party = c.party.map(function(m){
+          return { name: m.name, hpPct: m.hpPct, mpPct: m.mpPct, self: m.name === o.name };
+        });
+      }
+    });
+    void key;
+  });
+  return {
+    at: Date.now(), sample: datas.length > 0 && chars.length === 0 ? anySample : false,
+    characters: chars,
+    monsters: Object.keys(monsters).map(function(k){ return monsters[k]; }),
+    engagements: Object.keys(engagements).map(function(k){ return engagements[k]; }),
+    orders: orders, orderEvents: events
+  };
+}
+function fetchPositions(){
+  // 登録した全リレーを横断して集める。全滅時のみサンプルへ
+  // フォールバックし、バッジで区別する（data.sample=true の時だけ表示）。
+  var bases = relayList.map(normalizeRelayBase).filter(Boolean);
+  if (!bases.length) return samplePositions();
+  return Promise.all(bases.map(fetchOneRelay)).then(function(datas){
+    renderRelayPanel();
+    var ok = datas.filter(Boolean);
+    if (!ok.length) return samplePositions();
+    return mergePositions(ok);
+  });
+}
+
+/* ---- 共通 ---- */
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function freshClass(c){
+  if (c.precision === 'zone') return 'zone';
+  if (c.ageSec < 20) return 'fresh';
+  if (c.ageSec < 180) return 'stale';
+  return 'old';
+}
+function ageText(sec){
+  if (sec == null) return '未観測';
+  if (sec < 60) return Math.floor(sec) + '秒前';
+  if (sec < 3600) return Math.floor(sec / 60) + '分前';
+  return Math.floor(sec / 3600) + '時間前';
+}
+function stOf(c){ return (c && c.st) || {}; }
+function clampPct(p){ return Math.max(0, Math.min(100, p)); }
+function pctCls(p){ return p == null ? '' : (p < 35 ? ' low' : (p < 70 ? ' mid' : '')); }
+function barHtml(kind, pct){
+  if (pct == null) return '';
+  return '<span class="bar ' + kind + (kind === 'hp' ? pctCls(pct) : '') +
+    '"><i style="width:' + clampPct(pct) + '%"></i></span>';
+}
+function fmtPair(a, b){
+  return (a != null ? Number(a).toLocaleString() : '—') + '/' +
+         (b != null ? Number(b).toLocaleString() : '—');
+}
+function stateText(c){
+  var s = stOf(c);
+  if (s.dead) return '死亡';
+  if (s.onCharSelect) return 'キャラ選択';
+  if (s.online === false) return 'オフライン';
+  if (s.inCombat) return '戦闘中';
+  return '';
+}
+function pinClasses(c){
+  var cls = 'pin ' + freshClass(c);
+  var s = stOf(c);
+  if (s.dead) cls += ' dead';
+  else if (s.inCombat) cls += ' combat';
+  return cls;
+}
+function charByName(name){
+  if (!lastData) return null;
+  var found = null;
+  lastData.characters.forEach(function(c){ if (c.name === name) found = c; });
+  return found;
+}
+var lastData = null;
+
+/* ---- 全体図 ---- */
+var mapWrap = document.getElementById('mapWrap');
+var mapStage = document.getElementById('mapStage');
+function renderOverview(data){
+  var old = mapStage.querySelectorAll('.pin');
+  for (var i = 0; i < old.length; i++) old[i].remove();
+  data.characters.forEach(function(c){
+    if (!c.plot) return;
+    var s = stOf(c);
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = pinClasses(c);
+    b.style.left = (c.plot.u * 100) + '%';
+    b.style.top = (c.plot.v * 100) + '%';
+    var bars = '';
+    if (s.hpPct != null || s.mpPct != null || s.pet) {
+      bars = '<span class="bars">' + barHtml('hp', s.hpPct) + barHtml('mp', s.mpPct) +
+        (s.pet ? barHtml('pet', s.pet.hpPct) +
+          '<span class="petlbl">' + esc(s.pet.name) + '</span>' : '') + '</span>';
+    }
+    b.innerHTML = '<span class="dot"></span><span class="lbl">' + esc(c.name) +
+      ' <span class="age">' + esc(ageText(c.ageSec)) + '</span></span>' + bars;
+    b.onclick = function(){
+      if (Date.now() < ovSuppressClickUntil) return;  // ドラッグ直後の誤タップ防止
+      openZoom(c.name);
+    };
+    mapStage.appendChild(b);
+  });
+  document.getElementById('updated').textContent =
+    '更新 ' + new Date(data.at).toLocaleTimeString('ja-JP');
+  var rows = data.characters.map(function(c){
+    var s = stOf(c);
+    var hpCell = s.hpPct != null ? barHtml('hp', s.hpPct) + Math.round(s.hpPct) + '%' : '—';
+    var mpCell = s.mpPct != null ? barHtml('mp', s.mpPct) + Math.round(s.mpPct) + '%' : '—';
+    var petCell = s.pet ? esc(s.pet.name) + ' ' +
+      (s.pet.hpPct != null ? Math.round(s.pet.hpPct) + '%' : '') : '—';
+    return '<tr class="row" data-name="' + esc(c.name) + '"><td>' + esc(c.name) +
+      '</td><td>' + esc(c.zone || '—') + '</td><td>' + hpCell + '</td><td>' + mpCell +
+      '</td><td>' + petCell + '</td><td>' + esc(stateText(c)) + '</td><td>' +
+      (s.defeats != null ? Number(s.defeats).toLocaleString() : '—') + '</td><td>' +
+      (c.precision === 'zone' ? 'ゾーン単位' : '座標') + '</td><td>' +
+      esc(ageText(c.ageSec)) + '</td></tr>';
+  }).join('');
+  document.getElementById('list').innerHTML =
+    '<table><tr><th>キャラ</th><th>ゾーン</th><th>HP</th><th>MP</th><th>ペット</th>' +
+    '<th>状態</th><th>討伐</th><th>精度</th><th>最終観測</th></tr>' +
+    rows + '</table>';
+  var trs = document.querySelectorAll('#list tr.row');
+  for (var j = 0; j < trs.length; j++) {
+    trs[j].onclick = function(){ openZoom(this.getAttribute('data-name')); };
+  }
+}
+
+/* ---- 全体図の拡大・移動（v1.3） ----
+   #mapStage に translate+scale を適用する。ピンは stage の子なので
+   一緒に拡大される。上限 ×8。×2.5 以上で高解像度画像へ差し替え。 */
+var ov = { scale: 1, tx: 0, ty: 0 };
+var OV_MAX = 8;
+var ovSuppressClickUntil = 0;
+var ovHiState = 0;  // 0=未読込 1=読込中 2=読込済（成功・失敗とも終端）
+function ovMaybeHiRes(){
+  if (ovHiState !== 0 || ov.scale < 2.5) return;
+  ovHiState = 1;
+  var im = new Image();
+  im.onload = function(){
+    ovHiState = 2;
+    document.getElementById('mapImg').src = MAP_IMAGE_HI_URL;
+  };
+  im.onerror = function(){ ovHiState = 2; };  // 取れなければ低解像度のまま
+  im.src = MAP_IMAGE_HI_URL;
+}
+function ovApply(){
+  mapStage.style.transform =
+    'translate(' + ov.tx + 'px,' + ov.ty + 'px) scale(' + ov.scale + ')';
+  document.getElementById('ovScale').textContent =
+    '×' + (Math.round(ov.scale * 10) / 10);
+  ovMaybeHiRes();
+}
+function ovClamp(){
+  if (ov.scale < 1) ov.scale = 1;
+  if (ov.scale > OV_MAX) ov.scale = OV_MAX;
+  if (ov.scale === 1) { ov.tx = 0; ov.ty = 0; return; }
+  var W = mapWrap.clientWidth, H = mapWrap.clientHeight;
+  ov.tx = Math.min(0, Math.max(W * (1 - ov.scale), ov.tx));
+  ov.ty = Math.min(0, Math.max(H * (1 - ov.scale), ov.ty));
+}
+function ovZoomAt(fx, fy, factor){
+  var ns = Math.min(OV_MAX, Math.max(1, ov.scale * factor));
+  var k = ns / ov.scale;
+  ov.tx = fx - (fx - ov.tx) * k;
+  ov.ty = fy - (fy - ov.ty) * k;
+  ov.scale = ns;
+  ovClamp(); ovApply();
+}
+document.getElementById('ovIn').onclick = function(){
+  ovZoomAt(mapWrap.clientWidth / 2, mapWrap.clientHeight / 2, 1.5);
+};
+document.getElementById('ovOut').onclick = function(){
+  ovZoomAt(mapWrap.clientWidth / 2, mapWrap.clientHeight / 2, 1 / 1.5);
+};
+document.getElementById('ovReset').onclick = function(){
+  ov.scale = 1; ov.tx = 0; ov.ty = 0; ovApply();
+};
+var ovPtrs = {}, ovPinchD = 0, ovMoved = 0;
+mapWrap.addEventListener('pointerdown', function(ev){
+  // ボタン／ピンの上でのタップは通常のクリックに任せる（capture すると
+  // click の飛び先が mapWrap に変わり、ピンのタップが壊れるため）。
+  if (ev.target.closest &&
+      (ev.target.closest('#ovTools') || ev.target.closest('.pin'))) return;
+  try { mapWrap.setPointerCapture(ev.pointerId); } catch (e) {}
+  ovPtrs[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
+  ovMoved = 0;
+  var ps = Object.values(ovPtrs);
+  if (ps.length === 2)
+    ovPinchD = Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y);
+});
+mapWrap.addEventListener('pointermove', function(ev){
+  var prev = ovPtrs[ev.pointerId];
+  if (!prev) return;
+  var dx = ev.clientX - prev.x, dy = ev.clientY - prev.y;
+  ovPtrs[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
+  var ps = Object.values(ovPtrs);
+  if (ps.length === 1) {
+    if (ov.scale > 1 && (dx || dy)) {
+      ov.tx += dx; ov.ty += dy;
+      ovMoved += Math.abs(dx) + Math.abs(dy);
+      ovClamp(); ovApply();
+    }
+  } else if (ps.length === 2) {
+    var d = Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y);
+    var r = mapWrap.getBoundingClientRect();
+    var mx = (ps[0].x + ps[1].x) / 2 - r.left;
+    var my = (ps[0].y + ps[1].y) / 2 - r.top;
+    if (ovPinchD > 0 && d > 0) { ovZoomAt(mx, my, d / ovPinchD); ovMoved += 10; }
+    ovPinchD = d;
+  }
+});
+function ovPtrEnd(ev){
+  if (ovPtrs[ev.pointerId]) delete ovPtrs[ev.pointerId];
+  if (ovMoved > 6) ovSuppressClickUntil = Date.now() + 350;
+  if (!Object.keys(ovPtrs).length) ovMoved = 0;
+  ovPinchD = 0;
+}
+mapWrap.addEventListener('pointerup', ovPtrEnd);
+mapWrap.addEventListener('pointercancel', ovPtrEnd);
+mapWrap.addEventListener('wheel', function(ev){
+  ev.preventDefault();
+  var r = mapWrap.getBoundingClientRect();
+  ovZoomAt(ev.clientX - r.left, ev.clientY - r.top,
+           ev.deltaY < 0 ? 1.15 : 1 / 1.15);
+}, { passive: false });
+
+/* ---- 拡大ビュー（方眼紙グリッド＋絶対座標プロット） ---- */
+var zoom = { centerName: null, ppu: 2, zoneName: null, fitCenter: null };  // ppu = px per 単位
+var ZOOM_STEPS = [0.05, 0.1, 0.25, 0.5, 1, 2, 4, 8, 16, 32];
+/* グリッド細線の単位ステップ: 画面上で約24px以上になる最小の候補を
+   選ぶズーム適応（低ズームで煩くならず、深いズームで細かくなる）。 */
+function gridMinorStep(ppu){
+  var cands = [1, 2, 5, 10, 20, 50, 100, 200, 500];
+  for (var i = 0; i < cands.length; i++) {
+    if (cands[i] * ppu >= 24) return cands[i];
+  }
+  return 500;
+}
+/* 太線の単位ステップ: 通常は 100。ゾーン全体を引いた低倍率では
+   100単位のままだと線が潰れて読めないため、画面上で約40px以上に
+   なるよう間引く（可読性維持のための適応）。 */
+function gridMajorStep(ppu){
+  var cands = [100, 200, 500, 1000, 2000, 5000];
+  for (var i = 0; i < cands.length; i++) {
+    if (cands[i] * ppu >= 40) return cands[i];
+  }
+  return 5000;
+}
+var zoomView = document.getElementById('zoomView');
+var zCanvas = document.getElementById('zoomCanvas');
+
+function centerChar(){
+  if (!lastData || !zoom.centerName) return null;
+  var found = null;
+  lastData.characters.forEach(function(c){ if (c.name === zoom.centerName) found = c; });
+  return found;
+}
+function openZoom(name){
+  var c = charByName(name);
+  zoom.centerName = name;
+  zoom.zoneName = c ? c.zone : null;
+  zoom.fitCenter = null;
+  zoomView.classList.add('open');
+  renderZoom();
+  selectCard(name);
+}
+function closeZoom(){ zoomView.classList.remove('open'); }
+document.getElementById('backBtn').onclick = closeZoom;
+/* ＋/−は現在の倍率（フィットで入った段階外の値も含む）から
+   次／前の段階へスナップする。 */
+document.getElementById('zIn').onclick = function(){
+  for (var i = 0; i < ZOOM_STEPS.length; i++) {
+    if (ZOOM_STEPS[i] > zoom.ppu * 1.001) { zoom.ppu = ZOOM_STEPS[i]; break; }
+  }
+  renderZoom();
+};
+document.getElementById('zOut').onclick = function(){
+  for (var i = ZOOM_STEPS.length - 1; i >= 0; i--) {
+    if (ZOOM_STEPS[i] < zoom.ppu * 0.999) { zoom.ppu = ZOOM_STEPS[i]; break; }
+  }
+  renderZoom();
+};
+/* ゾーン全体フィット: 同ゾーンのキャラ＋モンスターの広がりが
+   画面に収まる倍率・中心を設定する（モンスターの密集を一目で
+   読むための表示）。 */
+document.getElementById('zFit').onclick = function(){
+  if (!lastData) return;
+  var ctr = centerChar();
+  var zoneName = zoom.zoneName || (ctr && ctr.zone);
+  if (!zoneName) return;
+  var pts = [];
+  lastData.characters.forEach(function(c){
+    if (c.zone === zoneName && c.x != null) pts.push([c.x, c.y]);
+  });
+  (lastData.monsters || []).forEach(function(m){
+    if (m.zone === zoneName && m.x != null) pts.push([m.x, m.y]);
+  });
+  if (!pts.length) return;
+  var wrap = document.getElementById('zoomCanvasWrap');
+  var W = wrap.clientWidth, H = wrap.clientHeight;
+  if (!W || !H) return;
+  var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  pts.forEach(function(p){
+    if (p[0] < minX) minX = p[0];
+    if (p[0] > maxX) maxX = p[0];
+    if (p[1] < minY) minY = p[1];
+    if (p[1] > maxY) maxY = p[1];
+  });
+  var spanX = Math.max(maxX - minX, 200), spanY = Math.max(maxY - minY, 200);
+  zoom.fitCenter = { x: (minX + maxX) / 2, y: (minY + maxY) / 2 };
+  zoom.ppu = Math.max(ZOOM_STEPS[0],
+             Math.min(W / (spanX * 1.15), H / (spanY * 1.15), 32));
+  renderZoom();
+};
+
+function renderZoom(){
+  var ctr = centerChar();
+  if (!ctr) return;
+  var zoneName = zoom.zoneName || ctr.zone;
+  var zoneChars = lastData.characters.filter(function(c){ return c.zone === zoneName; });
+  var mons = (lastData.monsters || []).filter(function(m){ return m.zone === zoneName; });
+  document.getElementById('zoomWho').textContent = zoneName || ctr.name;
+  document.getElementById('zoomSub').textContent =
+    '中心: ' + ctr.name + ' ・ キャラ ' + zoneChars.length +
+    '名 ・ モンスター ' + mons.length + '体' +
+    (zoom.fitCenter ? ' ・ 全体表示' : '');
+  var minorStep0 = gridMinorStep(zoom.ppu), majorStep0 = gridMajorStep(zoom.ppu);
+  document.getElementById('zScale').textContent =
+    (Math.round(zoom.ppu * 100) / 100) + ' px/単位・格子' +
+    (minorStep0 < majorStep0 ? minorStep0 : majorStep0) + '単位';
+
+  var wrap = document.getElementById('zoomCanvasWrap');
+  var W = wrap.clientWidth, H = wrap.clientHeight;
+  if (!W || !H) return;
+  var dpr = window.devicePixelRatio || 1;
+  if (zCanvas.width !== Math.round(W * dpr) || zCanvas.height !== Math.round(H * dpr)) {
+    zCanvas.width = Math.round(W * dpr); zCanvas.height = Math.round(H * dpr);
+  }
+  var g = zCanvas.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  // 方眼紙
+  g.fillStyle = '#f2f5f7'; g.fillRect(0, 0, W, H);
+  var foot = document.getElementById('zoomFoot');
+
+  // 描画アンカー: 中心キャラに座標が無ければ、同ゾーンの座標持ちを
+  // 暫定の原点にする（ゾーン画面そのものは出すため）。
+  var anchor = (ctr.x != null) ? ctr : null;
+  if (!anchor) {
+    zoneChars.forEach(function(c){ if (!anchor && c.x != null) anchor = c; });
+  }
+  if (!anchor) {
+    g.fillStyle = '#5a6b7a'; g.font = '14px sans-serif';
+    g.fillText('このゾーンでは座標が観測できているキャラがまだいません（ゾーン単位のみ）。', 16, 32);
+    foot.innerHTML = zoneChars.map(function(c){
+      return '<div class="far">' + esc(c.name) + '（座標なし・ゾーン単位）</div>';
+    }).join('');
+    zCanvas._hits = [];
+    zoom._vx = null;
+    return;
+  }
+  ctr = anchor;
+  // 表示中心: フィット時は広がりの中心、通常は中心キャラ。
+  // （距離ラベルは従来どおり中心キャラ基準で ctr を使う）
+  var vx = zoom.fitCenter ? zoom.fitCenter.x : ctr.x;
+  var vy = zoom.fitCenter ? zoom.fitCenter.y : ctr.y;
+  var cx = W / 2, cy = H / 2, ppu = zoom.ppu;
+  function toPx(x, y){ return [cx + (x - vx) * ppu, cy + (y - vy) * ppu]; }
+  zoom._vx = vx; zoom._vy = vy; zoom._W = W; zoom._H = H;
+
+  // グリッド: 細・太ともズーム適応（gridMinorStep/gridMajorStep）
+  var minorStep = gridMinorStep(ppu), majorStep = gridMajorStep(ppu);
+  var x0 = vx - cx / ppu, x1 = vx + cx / ppu;
+  var y0 = vy - cy / ppu, y1 = vy + cy / ppu;
+  g.lineWidth = 1;
+  var gx;
+  if (minorStep < majorStep) {
+    g.strokeStyle = '#dde5ec'; g.beginPath();
+    for (gx = Math.floor(x0 / minorStep) * minorStep; gx <= x1; gx += minorStep) {
+      var px = cx + (gx - vx) * ppu; g.moveTo(px, 0); g.lineTo(px, H);
+    }
+    for (var gy = Math.floor(y0 / minorStep) * minorStep; gy <= y1; gy += minorStep) {
+      var py = cy + (gy - vy) * ppu; g.moveTo(0, py); g.lineTo(W, py);
+    }
+    g.stroke();
+  }
+  g.strokeStyle = '#a9bfd4'; g.beginPath();
+  for (gx = Math.floor(x0 / majorStep) * majorStep; gx <= x1; gx += majorStep) {
+    var px2 = cx + (gx - vx) * ppu; g.moveTo(px2, 0); g.lineTo(px2, H);
+  }
+  for (var gy2 = Math.floor(y0 / majorStep) * majorStep; gy2 <= y1; gy2 += majorStep) {
+    var py2 = cy + (gy2 - vy) * ppu; g.moveTo(0, py2); g.lineTo(W, py2);
+  }
+  g.stroke();
+  // 座標ラベル（上端=X, 左端=Y、太線の間隔で）
+  g.fillStyle = '#46617a'; g.font = '10px sans-serif';
+  for (gx = Math.floor(x0 / majorStep) * majorStep; gx <= x1; gx += majorStep) {
+    g.fillText(String(gx), cx + (gx - vx) * ppu + 3, 12);
+  }
+  for (var gy3 = Math.floor(y0 / majorStep) * majorStep; gy3 <= y1; gy3 += majorStep) {
+    g.fillText(String(gy3), 3, cy + (gy3 - vy) * ppu - 3);
+  }
+  // 中心からの距離リング（100単位ごと、低倍率では省略）
+  if (ppu >= 0.4) {
+    g.strokeStyle = 'rgba(70,97,122,.45)'; g.setLineDash([4, 4]);
+    [100, 200, 300].forEach(function(r){
+      g.beginPath(); g.arc(cx, cy, r * ppu, 0, Math.PI * 2); g.stroke();
+      g.fillStyle = '#46617a'; g.fillText(r + '', cx + r * ppu * 0.707 + 3, cy - r * ppu * 0.707 - 3);
+    });
+    g.setLineDash([]);
+  }
+  // 中心十字
+  g.strokeStyle = 'rgba(70,97,122,.6)'; g.beginPath();
+  g.moveTo(cx - 10, cy); g.lineTo(cx + 10, cy);
+  g.moveTo(cx, cy - 10); g.lineTo(cx, cy + 10); g.stroke();
+
+  // 交戦ライン（v1.6）: 攻撃中のキャラとモンスターを赤の細めの
+  // 破線で繋ぐ。端点は cid（キャラ）/ id（モンスター）で結合し、
+  // 両端とも同ゾーンで座標があるペアだけ描く。ペア自体の鮮度は
+  // リレー側の保持窓（20秒）で担保される。
+  var charByCid = {}, monById = {};
+  zoneChars.forEach(function(c){ if (c.cid != null) charByCid[c.cid] = c; });
+  mons.forEach(function(m){ monById[m.id] = m; });
+  g.strokeStyle = 'rgba(213,58,53,.75)'; g.lineWidth = 1.2;
+  g.setLineDash([4, 3]);
+  (lastData.engagements || []).forEach(function(e){
+    if (e.zone && e.zone !== zoneName) return;
+    var pc = (e.aType === 'player') ? charByCid[e.aId] : charByCid[e.tId];
+    var pm = (e.aType === 'monster') ? monById[e.aId] : monById[e.tId];
+    if (!pc || !pm || pc.x == null || pm.x == null) return;
+    var p1 = toPx(pc.x, pc.y), p2 = toPx(pm.x, pm.y);
+    g.beginPath(); g.moveTo(p1[0], p1[1]); g.lineTo(p2[0], p2[1]); g.stroke();
+  });
+  g.setLineDash([]); g.lineWidth = 1;
+
+  // モンスター（同ゾーンのみ、点＋鮮度で不透明度）
+  // 点の大きさは画面 px 基準（低倍率では少し大きく）: 全体表示でも
+  // 潰れず、密集が塊として読めるようにするため。
+  // v1.6: HP が分かる個体は点の下に細バーを出す（数字は出さない）。
+  var monR = ppu < 0.5 ? 4 : 3;
+  var monPts = [];
+  mons.forEach(function(m){
+    var p = toPx(m.x, m.y);
+    if (p[0] < -10 || p[0] > W + 10 || p[1] < -10 || p[1] > H + 10) return;
+    monPts.push({ m: m, px: p[0], py: p[1] });
+    var a = m.ageSec < 30 ? 0.95 : (m.ageSec < 180 ? 0.6 : 0.3);
+    g.beginPath(); g.arc(p[0], p[1], monR, 0, Math.PI * 2);
+    g.fillStyle = 'rgba(230,126,34,' + a + ')'; g.fill();
+    if (typeof m.hp === 'number' && typeof m.hpMax === 'number' && m.hpMax > 0) {
+      var pct = Math.max(0, Math.min(100, m.hp / m.hpMax * 100));
+      var bw2 = 16, bx2 = p[0] - bw2 / 2, by2 = p[1] + monR + 1.5;
+      g.fillStyle = 'rgba(28,39,51,.28)'; g.fillRect(bx2, by2, bw2, 2.5);
+      g.fillStyle = pct < 35 ? '#d43a35' : (pct < 70 ? '#c9930a' : '#1f9d4d');
+      g.fillRect(bx2, by2, bw2 * pct / 100, 2.5);
+    }
+  });
+  // モンスターの名前＋レベル（v1.6）: 直接表示はズームを寄せた
+  // 時だけ（ppu >= 2）。近くの同種（同名＋同レベル）は画面距離で
+  // 寄せて1つのラベルにし、代表点の上に「名前 Lv.○ ×N」と出す。
+  if (ppu >= 2) {
+    var clusters = [];
+    monPts.forEach(function(mp){
+      if (!mp.m.name) return;
+      var found = null;
+      for (var i = 0; i < clusters.length; i++) {
+        var cl = clusters[i];
+        if (cl.name !== mp.m.name || cl.level !== mp.m.level) continue;
+        var ddx = cl.px - mp.px, ddy = cl.py - mp.py;
+        if (ddx * ddx + ddy * ddy <= 56 * 56) { found = cl; break; }
+      }
+      if (found) found.n++;
+      else clusters.push({ name: mp.m.name, level: mp.m.level, px: mp.px, py: mp.py, n: 1 });
+    });
+    g.font = '10px sans-serif'; g.textAlign = 'center';
+    clusters.forEach(function(cl){
+      var label = cl.name + (typeof cl.level === 'number' ? ' Lv.' + cl.level : '') +
+        (cl.n > 1 ? ' ×' + cl.n : '');
+      g.fillStyle = 'rgba(242,245,247,.85)';
+      var tw = g.measureText(label).width;
+      g.fillRect(cl.px - tw / 2 - 2, cl.py - monR - 13, tw + 4, 11);
+      g.fillStyle = '#8a4b12';
+      g.fillText(label, cl.px, cl.py - monR - 3.5);
+    });
+    g.textAlign = 'left';
+  }
+
+  // キャラプロット（同ゾーンのみ）
+  var hits = [], far = [];
+  zoneChars.forEach(function(c){
+    if (c.x == null || c.y == null) {
+      far.push(c.name + '（同ゾーン・座標なし）');
+      return;
+    }
+    var dx = c.x - ctr.x, dy = c.y - ctr.y;
+    var dist = Math.sqrt(dx * dx + dy * dy);
+    var p = toPx(c.x, c.y);
+    if (p[0] < -40 || p[0] > W + 40 || p[1] < -40 || p[1] > H + 40) {
+      if (c.name !== zoom.centerName)
+        far.push(c.name + ' — ' + Math.round(dist).toLocaleString() + '単位');
+      return;
+    }
+    hits.push({ name: c.name, px: p[0], py: p[1] });
+    var s = stOf(c);
+    var isCenter = c.name === zoom.centerName;
+    // 戦闘中: 赤い点滅リング
+    if (s.inCombat && !s.dead) {
+      g.beginPath();
+      g.arc(p[0], p[1], 12 + (Math.floor(Date.now() / 500) % 2) * 1.5, 0, Math.PI * 2);
+      g.strokeStyle = 'rgba(213,58,53,.75)'; g.lineWidth = 2; g.stroke();
+    }
+    g.beginPath(); g.arc(p[0], p[1], isCenter ? 9 : 7, 0, Math.PI * 2);
+    g.fillStyle = s.dead ? '#2b2f36' :
+      (isCenter ? '#d43a35' :
+       (freshClass(c) === 'fresh' ? '#1f9d4d' :
+        freshClass(c) === 'stale' ? '#c9930a' : '#7d868e'));
+    g.fill(); g.lineWidth = 2; g.strokeStyle = '#fff'; g.stroke();
+    if (s.dead) {
+      g.beginPath();
+      g.moveTo(p[0] - 5, p[1] - 5); g.lineTo(p[0] + 5, p[1] + 5);
+      g.moveTo(p[0] + 5, p[1] - 5); g.lineTo(p[0] - 5, p[1] + 5);
+      g.strokeStyle = '#e8b93e'; g.lineWidth = 2; g.stroke();
+    }
+    g.fillStyle = '#1c2733'; g.font = 'bold 12px sans-serif';
+    g.textAlign = 'center';
+    g.fillText(c.name, p[0], p[1] - 14);
+    // HPバー（＋MP細バー）: PT の戦況をグリッド上で読むため
+    if (s.hpPct != null) {
+      var bw = 36, bx = p[0] - bw / 2;
+      g.fillStyle = 'rgba(28,39,51,.28)'; g.fillRect(bx, p[1] + 13, bw, 4);
+      g.fillStyle = s.hpPct < 35 ? '#d43a35' : (s.hpPct < 70 ? '#c9930a' : '#1f9d4d');
+      g.fillRect(bx, p[1] + 13, bw * clampPct(s.hpPct) / 100, 4);
+      if (s.mpPct != null) {
+        g.fillStyle = 'rgba(28,39,51,.28)'; g.fillRect(bx, p[1] + 18.5, bw, 2.5);
+        g.fillStyle = '#4f9cf9';
+        g.fillRect(bx, p[1] + 18.5, bw * clampPct(s.mpPct) / 100, 2.5);
+      }
+    }
+    g.font = '11px sans-serif'; g.fillStyle = '#46617a';
+    g.fillText(isCenter ? '中心' : Math.round(dist * 10) / 10 + '単位', p[0], p[1] + 33);
+    g.textAlign = 'left';
+  });
+  // 移動指示の一時マーカー（確認シート表示中）
+  if (zoom.pendingMove) {
+    var mp = toPx(zoom.pendingMove.x, zoom.pendingMove.y);
+    g.beginPath();
+    g.moveTo(mp[0] - 9, mp[1] - 9); g.lineTo(mp[0] + 9, mp[1] + 9);
+    g.moveTo(mp[0] + 9, mp[1] - 9); g.lineTo(mp[0] - 9, mp[1] + 9);
+    g.strokeStyle = '#b3261e'; g.lineWidth = 2.5; g.stroke();
+    g.beginPath(); g.arc(mp[0], mp[1], 13, 0, Math.PI * 2);
+    g.strokeStyle = 'rgba(179,38,30,.6)'; g.lineWidth = 1.5; g.stroke();
+  }
+  zCanvas._hits = hits;
+  foot.innerHTML = far.length ?
+    far.map(function(s){ return '<div class="far">' + esc(s) + '</div>'; }).join('') : '';
+  renderOrderBar();
+}
+zCanvas.addEventListener('click', function(ev){
+  var hits = zCanvas._hits || [];
+  var r = zCanvas.getBoundingClientRect();
+  var mx = ev.clientX - r.left, my = ev.clientY - r.top;
+  var best = null, bd = 30;
+  hits.forEach(function(h){
+    var d = Math.sqrt((h.px - mx) * (h.px - mx) + (h.py - my) * (h.py - my));
+    if (d < bd) { bd = d; best = h; }
+  });
+  if (best) selectCard(best.name);
+});
+
+/* ---- PTL移動指示（v1.5、リレー v4.17+ / 設計
+   livemap-ptl-move-order-design-2026-12-23） ----
+   方眼紙マップの地面ダブルタップ → 確認シート → POST
+   /agent/ptl-move（移動専用トークン Cookie 経由。ページは
+   リレー鍵を持たない）。ドット上のダブルタップは移動にしない。
+   対象 PTL は表示中ゾーンの PT リーダー（リレー合成の party
+   先頭）で、位置精度 stream の時だけ有効。 */
+var AFFIL = { muse:'muse垢', BOREAS:'muse垢の裏', sicarius:'muse垢の裏',
+  euterpe:'エルダー垢', sibylla:'euterpe垢の裏', CHORUS:'Sub1',
+  NIKE:'Sub2', ERATO:'Sub3', TECHNE:'Sub4', PANACEA:'Sub5',
+  THALASSA:'CHORUS垢の釣り裏' };
+function ptlForGrid(){
+  var ctr = centerChar();
+  if (!ctr || !ctr.party || !ctr.party.length) return null;
+  var leadName = ctr.party[0].name;
+  var lead = charByName(leadName);
+  if (!lead) return null;
+  return { key: leadName.toLowerCase(), name: leadName, entry: lead };
+}
+function orderStateLabel(o){
+  var m = { queued:'送信済み', finishing:'敵を倒し切り中', moving:'移動中',
+            arrived:'到着', aborted:'中止', cancelled:'取消済み', expired:'期限切れ' };
+  var s = m[o.state] || o.state;
+  if (o.state === 'queued' && o.detail === 'ptl-silent') s = '未達（PTL 無音）';
+  if (o.state === 'moving' && o.remainDist != null) s += '（残り約' + o.remainDist + '単位）';
+  if ((o.state === 'aborted' || o.state === 'cancelled') && o.detail) s += '：' + o.detail;
+  if (o.state === 'finishing' && o.detail) s += '：' + o.detail;
+  return s;
+}
+function renderOrderBar(){
+  var bar = document.getElementById('orderBar');
+  if (!lastData || !lastData.orders) { bar.hidden = true; return; }
+  var ptl = ptlForGrid();
+  var mine = lastData.orders.filter(function(o){
+    return ptl ? o.ptl === ptl.key : o.zone === zoom.zoneName;
+  });
+  var html = '';
+  mine.forEach(function(o){
+    html += '<div><span class="ostate">移動指示: ' + esc(orderStateLabel(o)) + '</span>' +
+      '<span> ' + esc(o.ptl.toUpperCase()) + ' → (' + Math.round(o.x) + ',' + Math.round(o.y) + ')</span>';
+    if (o.state === 'queued' || o.state === 'finishing' || o.state === 'moving')
+      html += '<button type="button" data-cancel="' + esc(o.orderId) + '" data-ptl="' + esc(o.ptl) + '">中止</button>';
+    html += '</div>';
+  });
+  if (ptl && lastData.autoShadow && lastData.autoShadow[ptl.key]) {
+    var sh = lastData.autoShadow[ptl.key];
+    html += '<div class="oshadow">自動判定（シャドー・実指示なし）: ' + esc(sh.verdict) +
+      (sh.reason ? ' — ' + esc(sh.reason) : '') +
+      (sh.dNow != null ? ' ・ 現在密度 ' + sh.dNow : '') +
+      (sh.dCand != null ? ' ・ 候補密度 ' + sh.dCand : '') + '</div>';
+  }
+  var evs = (lastData.orderEvents || []).slice(-5).reverse();
+  if (evs.length) {
+    html += '<div class="ohist">' + evs.map(function(e){
+      var t = new Date(e.atMs);
+      var hh = ('0' + t.getHours()).slice(-2) + ':' + ('0' + t.getMinutes()).slice(-2) + ':' + ('0' + t.getSeconds()).slice(-2);
+      return hh + ' ' + esc(e.type) + ' ' + esc(e.ptl) + (e.detail ? ' ' + esc(e.detail) : '');
+    }).join('<br>') + '</div>';
+  }
+  bar.innerHTML = html;
+  bar.hidden = !html;
+  bar.querySelectorAll('button[data-cancel]').forEach(function(b){
+    b.onclick = function(){ cancelOrder(b.getAttribute('data-ptl'), b.getAttribute('data-cancel')); };
+  });
+}
+function postMove(body){
+  return fetch('/agent/ptl-move', {
+    method: 'POST', credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  }).then(function(r){
+    return r.json().catch(function(){ return {}; }).then(function(j){ return { status: r.status, body: j }; });
+  });
+}
+function cancelOrder(ptl, orderId){
+  postMove({ cancel: true, ptl: ptl, orderId: orderId }).then(function(res){
+    if (res.status !== 200) alert('キャンセルできませんでした（HTTP ' + res.status + '）。');
+    tick();
+  }).catch(function(){});
+}
+var moveSheet = document.getElementById('moveSheet');
+function closeMoveSheet(){
+  moveSheet.hidden = true;
+  zoom.pendingMove = null;
+  renderZoom();
+}
+document.getElementById('moveCancelBtn').onclick = closeMoveSheet;
+document.getElementById('moveGo').onclick = function(){
+  var pm = zoom.pendingMove;
+  if (!pm) return;
+  var err = document.getElementById('moveErr');
+  err.textContent = '';
+  postMove({ ptl: pm.ptlKey, zone: pm.zone, x: Math.round(pm.x * 10) / 10, y: Math.round(pm.y * 10) / 10 })
+    .then(function(res){
+      if (res.status === 200 && res.body.ok) { closeMoveSheet(); tick(); return; }
+      err.textContent = '送信できませんでした: ' + ((res.body && res.body.error) || ('HTTP ' + res.status));
+    })
+    .catch(function(){ err.textContent = '送信に失敗しました（通信エラー）。'; });
+};
+function openMoveSheet(ptl, x, y){
+  var zoneName = zoom.zoneName || (centerChar() && centerChar().zone);
+  var dens = 0;
+  (lastData.monsters || []).forEach(function(m){
+    if (m.zone !== zoneName || m.ageSec > 120) return;
+    var dx = m.x - x, dy = m.y - y;
+    if (dx * dx + dy * dy <= 80 * 80) dens++;
+  });
+  zoom.pendingMove = { x: x, y: y, ptlKey: ptl.key, zone: zoneName };
+  document.getElementById('moveTitle').textContent =
+    ptl.name + '（' + (AFFIL[ptl.name] || '') + '、★PTL）をここへ移動？';
+  document.getElementById('moveCoord').textContent =
+    '目的地: (' + Math.round(x) + ', ' + Math.round(y) + ') ・ ' + zoneName;
+  document.getElementById('moveDensity').textContent =
+    '目的地周辺のモンスター密度（半径80・鮮度120秒内）: ' + dens + '体';
+  document.getElementById('moveErr').textContent = '';
+  moveSheet.hidden = false;
+  renderZoom();
+}
+var lastTap = null;
+zCanvas.addEventListener('pointerup', function(ev){
+  if (zoom._vx == null || !lastData) { lastTap = null; return; }
+  var r = zCanvas.getBoundingClientRect();
+  var mx = ev.clientX - r.left, my = ev.clientY - r.top;
+  // ドット上のタップは移動指示にしない（カード選択に譲る）
+  var hits = zCanvas._hits || [];
+  for (var i = 0; i < hits.length; i++) {
+    var ddx = hits[i].px - mx, ddy = hits[i].py - my;
+    if (ddx * ddx + ddy * ddy <= 24 * 24) { lastTap = null; return; }
+  }
+  var x = zoom._vx + (mx - zoom._W / 2) / zoom.ppu;
+  var y = zoom._vy + (my - zoom._H / 2) / zoom.ppu;
+  var now = Date.now();
+  if (lastTap && now - lastTap.t <= 300) {
+    var dx = x - lastTap.x, dy = y - lastTap.y;
+    if (dx * dx + dy * dy <= 40 * 40) {
+      lastTap = null;
+      var ptl = ptlForGrid();
+      if (!ptl) return;
+      if (ptl.entry.precision !== 'stream') return;  // 設計: stream 精度の時だけ
+      openMoveSheet(ptl, x, y);
+      return;
+    }
+  }
+  lastTap = { t: now, x: x, y: y };
+});
+window.addEventListener('resize', function(){
+  if (zoomView.classList.contains('open')) renderZoom();
+});
+
+/* ---- 詳細カード ---- */
+var cardName = null;
+function selectCard(name){
+  cardName = name;
+  renderCard();
+}
+function renderCard(){
+  var card = document.getElementById('card');
+  var c = charByName(cardName);
+  if (!c) { card.hidden = true; return; }
+  card.hidden = false;
+  var s = stOf(c);
+  document.getElementById('cardName').textContent = c.name;
+  document.getElementById('cardState').textContent = stateText(c);
+  var h = '';
+  h += '<table>';
+  h += '<tr><td class="k">Lv/職</td><td>' +
+    (s.level != null ? 'Lv.' + s.level : '—') + ' ' + esc(s.cls || '') +
+    (s.xpPct != null ? '　XP ' + s.xpPct + '%' : '') + '</td></tr>';
+  h += '<tr><td class="k">ゾーン</td><td>' + esc(c.zone || '—') + '</td></tr>';
+  h += '<tr><td class="k">HP</td><td>' + barHtml('hp', s.hpPct) +
+    fmtPair(s.hp, s.hpMax) +
+    (s.hpPct != null ? ' (' + Math.round(s.hpPct) + '%)' : '') + '</td></tr>';
+  h += '<tr><td class="k">MP</td><td>' + barHtml('mp', s.mpPct) +
+    fmtPair(s.mp, s.mpMax) +
+    (s.mpPct != null ? ' (' + Math.round(s.mpPct) + '%)' : '') + '</td></tr>';
+  if (s.pet) {
+    h += '<tr><td class="k">ペット</td><td>' + barHtml('pet', s.pet.hpPct) +
+      esc(s.pet.name) + ' ' + fmtPair(s.pet.hp, s.pet.hpMax) +
+      (s.pet.hpPct != null ? ' (' + Math.round(s.pet.hpPct) + '%)' : '') + '</td></tr>';
+  }
+  h += '<tr><td class="k">討伐/死亡</td><td>' +
+    (s.defeats != null ? Number(s.defeats).toLocaleString() : '—') + ' / ' +
+    (s.deaths != null ? s.deaths : '—') +
+    (s.gold != null ? '　Gold ' + Number(s.gold).toLocaleString() : '') + '</td></tr>';
+  h += '<tr><td class="k">座標</td><td>' +
+    (c.x != null ? '(' + Math.round(c.x) + ', ' + Math.round(c.y) + ') ' : '座標なし（ゾーン単位） ') +
+    esc(ageText(c.ageSec)) + (c.via ? ' ・ 観測: ' + esc(c.via) : '') + '</td></tr>';
+  if (s.target) {
+    h += '<tr><td class="k">ターゲット</td><td>' + esc(s.target.name) +
+      (s.target.level != null ? ' Lv.' + s.target.level : '') +
+      (s.target.hpPct != null ? ' HP ' + Math.round(s.target.hpPct) + '%' : '') + '</td></tr>';
+  }
+  h += '</table>';
+  if (c.party && c.party.length) {
+    h += '<div class="k" style="margin-top:6px">パーティ</div>';
+    h += c.party.map(function(m){
+      return '<div class="prow"><span class="nm">' + esc(m.name) +
+        (m.self ? '（自分）' : '') + '</span>' + barHtml('hp', m.hpPct) +
+        '<span>' + (m.hpPct != null ? Math.round(m.hpPct) + '%' : '—') + '</span>' +
+        barHtml('mp', m.mpPct) +
+        '<span>' + (m.mpPct != null ? Math.round(m.mpPct) + '%' : '—') + '</span></div>';
+    }).join('');
+  }
+  document.getElementById('cardBody').innerHTML = h;
+}
+document.getElementById('cardClose').onclick = function(){
+  cardName = null;
+  document.getElementById('card').hidden = true;
+};
+document.getElementById('cardCenter').onclick = function(){
+  if (!cardName) return;
+  var c = charByName(cardName);
+  zoom.centerName = cardName;
+  zoom.zoneName = c ? c.zone : zoom.zoneName;
+  zoom.fitCenter = null;
+  if (!zoomView.classList.contains('open')) zoomView.classList.add('open');
+  renderZoom();
+};
+
+/* ---- 定期更新（1秒ポーリング: ページ側の追随は秒オーダー。
+   集約はリクエスト毎に最新 status から計算されるため、実効の
+   鮮度は拡張の status 送信間隔と観測 age で決まる） ---- */
+function tick(){
+  fetchPositions().then(function(data){
+    lastData = data;
+    renderOverview(data);
+    if (zoomView.classList.contains('open')) renderZoom();
+    if (zoomView.classList.contains('open')) renderOrderBar();
+    if (cardName) renderCard();
+    document.getElementById('sampleBadge').style.display = data.sample ? '' : 'none';
+  }).catch(function(){});
+}
+setInterval(tick, 1000); tick();
+</script></body></html>
