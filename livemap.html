@@ -144,6 +144,7 @@
   <button type="button" id="relayAdd">＋ リレーを追加</button>
   <span>登録した全リレーの /map/positions を集めてマージ表示します。応答のないリレーは「応答なし」と表示し、残りのリレーだけで表示します。同じキャラが複数リレーに出た場合は新しい方（ageSec が小さい方）を正とします。</span>
 </details>
+<div id="deathLoopPanel" hidden style="padding:6px 12px;background:#241a16;font-size:12px;border-bottom:1px solid #543a35"></div>
 <div id="mapWrap">
   <div id="mapStage">
     <img id="mapImg" src="assets/livemap/world-tiles-4096.jpg" alt="ワールドマップ">
@@ -466,7 +467,7 @@ function fetchOneRelay(base){
   return fetch(base + '/map/positions').then(function(r){
     if (!r.ok) throw new Error('positions http ' + r.status);
     return r.json();
-  }).then(function(data){ relayHealth[base] = true; return data; })
+  }).then(function(data){ relayHealth[base] = true; data._base = base; return data; })
     .catch(function(){ relayHealth[base] = false; return null; });
 }
 function mergePositions(datas){
@@ -475,10 +476,11 @@ function mergePositions(datas){
   // どれかが持っていれば全員分に行き渡るため、分かれた PT も
   // 1つの PT として見える。
   var byName = {}, monsters = {}, engagements = {}, orders = [], events = [];
-  var anySample = false;
+  var anySample = false, deathLoop = null, deathLoopBase = '';
   datas.forEach(function(data){
     if (!data) return;
     if (data.sample) anySample = true;
+    if (!deathLoop && data.deathLoop) { deathLoop = data.deathLoop; deathLoopBase = data._base || ''; }
     (data.characters || []).forEach(function(c){
       var cur = byName[c.name];
       if (!cur || (c.ageSec != null && (cur.ageSec == null || c.ageSec < cur.ageSec))) {
@@ -518,7 +520,8 @@ function mergePositions(datas){
     characters: chars,
     monsters: Object.keys(monsters).map(function(k){ return monsters[k]; }),
     engagements: Object.keys(engagements).map(function(k){ return engagements[k]; }),
-    orders: orders, orderEvents: events
+    orders: orders, orderEvents: events,
+    deathLoop: deathLoop, deathLoopBase: deathLoopBase
   };
 }
 function fetchPositions(){
@@ -1296,6 +1299,58 @@ document.getElementById('cardCenter').onclick = function(){
   renderZoom();
 };
 
+/* ---- 死亡ループ（v4.129）: 直近60分の死亡数（PT単位・
+   キャラ単位）とアラート。リセットはカウンタを持つリレーへ
+   POST /agent/deathloop/reset {scope, target} を送る。 ---- */
+var dlBase = '', dlKey = '';
+function dlReset(scope, target){
+  if (!window.confirm(target.toUpperCase() + ' の死亡カウンタ（' +
+      (scope === 'pt' ? 'PT単位' : 'キャラ単位') + '）をリセットしますか？')) return;
+  fetch((dlBase || '') + '/agent/deathloop/reset', {
+    method: 'POST', credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ scope: scope, target: target, by: 'map' })
+  }).then(function(r){ return r.json(); }).then(function(){
+    dlKey = ''; tick();
+  }).catch(function(){});
+}
+function renderDeathLoop(data){
+  var panel = document.getElementById('deathLoopPanel');
+  var dl = data && data.deathLoop;
+  if (!dl) { panel.hidden = true; dlKey = ''; return; }
+  dlBase = data.deathLoopBase || '';
+  var key = JSON.stringify(dl);
+  if (key === dlKey) return;
+  dlKey = key;
+  var h = '';
+  (dl.alerts || []).forEach(function(a){
+    h += '<div style="margin:2px 0;color:#ffb4a2"><b>⚠ 死亡ループ検知</b>: ' +
+      (a.scope === 'pt' ? 'PT（PTL: ' + esc(String(a.target).toUpperCase()) + '）' : esc(String(a.target).toUpperCase())) +
+      ' が直近' + a.windowMin + '分で ' + a.count + ' 回死亡（最新: ' +
+      esc(String(a.char).toUpperCase()) + ' / ' + esc(a.zone || '—') +
+      '）。AI が狩場下げ対応をします。対応が済んだらリセットしてください。 ' +
+      '<button type="button" onclick="dlReset(\'' + a.scope + '\',\'' + esc(a.target) + '\')">リセット</button></div>';
+  });
+  var pts = dl.pts || {}, chars = dl.chars || {};
+  Object.keys(pts).forEach(function(ptl){
+    var t = pts[ptl];
+    if (!t.count) return;
+    h += '<div style="margin:2px 0">PT（PTL: ' + esc(ptl.toUpperCase()) +
+      '）: 直近' + dl.windowMin + '分の死亡 ' + t.count + ' 回 ' +
+      '<button type="button" onclick="dlReset(\'pt\',\'' + esc(ptl) + '\')">PTリセット</button></div>';
+  });
+  Object.keys(chars).forEach(function(name){
+    var c = chars[name];
+    if (!c.count) return;
+    h += '<div style="margin:2px 0">' + esc(name.toUpperCase()) +
+      ': 直近' + dl.windowMin + '分の死亡 ' + c.count + ' 回' +
+      (c.lastZone ? '（最新: ' + esc(c.lastZone) + '）' : '') + ' ' +
+      '<button type="button" onclick="dlReset(\'char\',\'' + esc(name) + '\')">リセット</button></div>';
+  });
+  panel.innerHTML = h;
+  panel.hidden = !h;
+}
+
 /* ---- 定期更新（1秒ポーリング: ページ側の追随は秒オーダー。
    集約はリクエスト毎に最新 status から計算されるため、実効の
    鮮度は拡張の status 送信間隔と観測 age で決まる） ---- */
@@ -1303,6 +1358,7 @@ function tick(){
   fetchPositions().then(function(data){
     lastData = data;
     renderOverview(data);
+    renderDeathLoop(data);
     if (zoomView.classList.contains('open')) renderZoom();
     if (zoomView.classList.contains('open')) renderOrderBar();
     if (cardName) renderCard();
